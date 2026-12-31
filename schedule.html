@@ -54,31 +54,31 @@
     .schedule-notes { margin: 14px 0 0 0; padding: 0; list-style: none; color: #666; font-size: 0.82em; line-height: 1.7; }
     .sns-note { margin: 12px 0 0 0; color: #666; font-size: 0.85em; line-height: 1.6; }
 
-    /* Xリスト ボタン表示（index.html の .detail-action-btn と統一） */
+    /* Xリスト ボタン表示（.x-btn-secondary と統一） */
     .x-link-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 12px;
-      background: #f4f4f4;
-      color: #333;
-      border: 1px solid #ddd;
+      padding: 10px 18px;
+      background: #fff;
+      color: #e67e22;
+      border: 1px solid #e67e22;
       text-decoration: none;
       font-size: 0.92em;
       font-weight: bold;
       border-radius: 6px;
-      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
     }
     .x-link-btn:hover,
     .x-link-btn:focus-visible {
-      border-color: #e67e22;
-      color: #e67e22;
       background: #fdf6ef;
+      color: #e67e22;
+      border-color: #e67e22;
       outline: none;
     }
     .x-link-btn:active {
-      background: #f4f4f4;
+      background: #f9eadc;
     }
 
     /* X高度検索ビルダー */
@@ -294,7 +294,7 @@
 
     <section class="sns-card" aria-label="X かんたん高度検索">
       <div class="section-header">
-        <h2>最新情報をXで検索する（高度検索）</h2>
+        <h2>最新情報をXで検索（高度検索）</h2>
       </div>
 
       <form id="xSearchForm">
@@ -388,7 +388,7 @@
         </div>
 
         <div class="x-actions">
-          <button type="submit" class="x-btn-primary">Xで検索する</button>
+          <button type="submit" class="x-btn-primary">Xで検索</button>
           <button type="button" class="x-btn-secondary" id="xCopyBtn">検索式をコピー</button>
           <button type="button" class="x-btn-secondary" id="xClearBtn">クリア</button>
         </div>
@@ -561,7 +561,6 @@
       clearBtn.addEventListener('click', () => {
         form.reset();
         updatePreview();
-        kwEl.focus();
       });
 
       updatePreview();
@@ -569,3 +568,4 @@
   </script>
 </body>
 </html>
+```[cite: 9]
