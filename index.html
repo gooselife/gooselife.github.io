@@ -976,7 +976,12 @@ nav a:hover, nav a.active { background: #e67e22; }
     }
 
     function escapeAttr(str) {
-      return String(str || '').replace(/"/g, '&quot;');
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function escapeHtml(str) {
@@ -2482,7 +2487,7 @@ function toggleMyListShuffle() {
         return `
         <div class="song-card">
           <div class="song-header">
-            <span class="song-title" title="タップで参加メンバー・区分・グループ名・サムネイルの表示切替">${safeTitleHtml}</span>
+            <span class="song-title" title="タップで出演メンバー・ジャンル・グループ・公開・長さ・人数・サムネイルの表示切替">${safeTitleHtml}</span>
           </div>
           <div class="artist-meta">${safeArtistHtml}</div>
           ${detailPanel}
@@ -2592,6 +2597,7 @@ function toggleMyListShuffle() {
         pendingMylistVideoId = null;
       }
     }
+    window.onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
 
     function createOrLoadPlayer(videoId, autoplay = true) {
       if (!apiReady) {
