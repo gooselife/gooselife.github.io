@@ -44,7 +44,8 @@
     .schedule-list { list-style: none; margin: 0; padding: 0; border: 1px solid #eee; border-radius: 6px; overflow: hidden; }
     .schedule-list li { border-bottom: 1px solid #f0f0f0; }
     .schedule-list li:last-child { border-bottom: none; }
-    .schedule-list li a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 12px 14px; color: #333; text-decoration: none; font-size: 0.93em; line-height: 1.5; }
+    .schedule-list li a,
+    .schedule-list li .schedule-row-static { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 12px 14px; color: #333; text-decoration: none; font-size: 0.93em; line-height: 1.5; }
     .schedule-list li a:hover { background: #fdf6ef; }
     .s-date { font-weight: bold; color: #e67e22; min-width: 90px; }
     .s-artist { font-weight: bold; color: #222; }
@@ -246,7 +247,7 @@
       .schedule-card, .sns-card { padding: 14px; }
       .x-link-btn { width: 100%; box-sizing: border-box; }
       .x-search-grid { grid-template-columns: 1fr; }
-      .x-actions button { flex: 1; }
+      .x-actions > * { flex: 1; justify-content: center; }
     }
   </style>
 </head>
@@ -388,7 +389,7 @@
         </div>
 
         <div class="x-actions">
-          <button type="submit" class="x-btn-primary">Xで検索</button>
+          <a class="x-btn-primary" id="xSearchLink" href="https://x.com/search?src=typed_query&f=live" target="_blank" rel="noopener noreferrer" aria-disabled="true" style="text-decoration:none; display:inline-flex; align-items:center;">Xで検索</a>
           <button type="button" class="x-btn-secondary" id="xCopyBtn">検索式をコピー</button>
           <button type="button" class="x-btn-secondary" id="xClearBtn">クリア</button>
         </div>
@@ -419,28 +420,75 @@
 
     const DATA_URL = "https://raw.githubusercontent.com/gooselife/goose/main/schedules.json";
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getSafeHttpUrl(rawUrl) {
+      const trimmed = String(rawUrl ?? '').trim();
+      if (!trimmed) return null;
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          return parsed.href;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
     async function renderSchedule() {
       const list = document.getElementById('scheduleList');
       const updatedEl = document.getElementById('updatedAt');
       try {
         const res = await fetch(DATA_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Failed to fetch schedules');
         const data = await res.json();
-        const items = (data.items || []).sort((a, b) => a.date.localeCompare(b.date));
-        list.innerHTML = items.map((item) => `
-          <li>
-            <a href="${item.url}" target="_blank" rel="noopener">
-              <span class="s-date">${item.date}</span>
-              <span class="s-artist">${item.artist}</span>
-              <span class="s-place">${item.place || '-'}</span>
-              <span class="s-title">${item.title}</span>
-            </a>
-          </li>
-        `).join('');
-        if (data.updatedAt && updatedEl) {
-          updatedEl.textContent = `最終更新: ${new Date(data.updatedAt).toLocaleString('ja-JP')}`;
+        const rawItems = Array.isArray(data && data.items) ? data.items : [];
+        const items = rawItems
+          .filter(item => item && typeof item === 'object')
+          .sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')));
+
+        if (items.length === 0) {
+          list.innerHTML = '<li><span class="schedule-row-static">現在表示できるスケジュールはありません。</span></li>';
+        } else {
+          list.innerHTML = items.map((item) => {
+            const safeDate = escapeHtml(item.date ?? '');
+            const safeArtist = escapeHtml(item.artist ?? '');
+            const safePlace = escapeHtml(item.place || '-');
+            const safeTitle = escapeHtml(item.title ?? '');
+            const safeUrl = getSafeHttpUrl(item.url);
+
+            const bodyHtml = `
+              <span class="s-date">${safeDate}</span>
+              <span class="s-artist">${safeArtist}</span>
+              <span class="s-place">${safePlace}</span>
+              <span class="s-title">${safeTitle}</span>
+            `;
+
+            if (safeUrl) {
+              return `<li><a href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer">${bodyHtml}</a></li>`;
+            }
+            return `<li><span class="schedule-row-static">${bodyHtml}</span></li>`;
+          }).join('');
+        }
+
+        if (data && data.updatedAt && updatedEl) {
+          const parsedDate = new Date(data.updatedAt);
+          if (!Number.isNaN(parsedDate.getTime())) {
+            updatedEl.textContent = `最終更新: ${parsedDate.toLocaleString('ja-JP')}`;
+          }
         }
       } catch {
-        list.innerHTML = '<li><a href="#">スケジュールを読み込めませんでした。</a></li>';
+        list.innerHTML = '<li><span class="schedule-row-static">スケジュールを読み込めませんでした。</span></li>';
       }
     }
     renderSchedule();
@@ -462,6 +510,7 @@
       const linksEl = document.getElementById('xqLinks');
       const noRepliesEl = document.getElementById('xqNoReplies');
       const previewEl = document.getElementById('xQueryPreview');
+      const searchLink = document.getElementById('xSearchLink');
       const copyBtn = document.getElementById('xCopyBtn');
       const clearBtn = document.getElementById('xClearBtn');
       if (!form) return;
@@ -530,6 +579,19 @@
         syncLangCustomVisibility();
         const q = buildQuery();
         previewEl.textContent = q || '（条件を入力するとここに表示されます）';
+        if (searchLink) {
+          if (q) {
+            searchLink.href = `https://x.com/search?q=${encodeURIComponent(q)}&src=typed_query&f=live`;
+            searchLink.setAttribute('aria-disabled', 'false');
+            searchLink.style.opacity = '1';
+            searchLink.style.pointerEvents = 'auto';
+          } else {
+            searchLink.href = 'https://x.com/search?src=typed_query&f=live';
+            searchLink.setAttribute('aria-disabled', 'true');
+            searchLink.style.opacity = '0.5';
+            searchLink.style.pointerEvents = 'none';
+          }
+        }
       }
 
       [kwEl, exactEl, orEl, exEl, fromEl, toEl, sinceEl, untilEl, langEl, langCustomEl, imagesEl, videosEl, linksEl, noRepliesEl].forEach(el => {
@@ -542,10 +604,7 @@
         const q = buildQuery();
         if (!q) {
           kwEl.focus();
-          return;
         }
-        const url = `https://x.com/search?q=${encodeURIComponent(q)}&src=typed_query&f=live`;
-        window.open(url, '_blank', 'noopener,noreferrer');
       });
 
       copyBtn.addEventListener('click', () => {
