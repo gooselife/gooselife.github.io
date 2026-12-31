@@ -385,6 +385,7 @@
           <span class="x-preview-label">生成されるX検索式</span>
           <span class="x-preview-code" id="xQueryPreview">（条件を入力するとここに表示されます）</span>
           <p class="x-copy-note">※「検索式をコピー」でコピーした文字列は、Xの検索欄にそのまま貼り付けて使えます。</p>
+          <p class="x-copy-note">※「最新」タブ（<code>f=live</code>）を指定して開きますが、X側の仕様やログイン状態によっては「話題」に戻る場合があります。その際はX上で「最新」に切り替えてください。</p>
         </div>
 
         <div class="x-actions">
@@ -544,7 +545,7 @@
           kwEl.focus();
           return;
         }
-        const url = `https://x.com/search?q=${encodeURIComponent(q)}&src=typed_query`;
+        const url = `https://x.com/search?q=${encodeURIComponent(q)}&src=typed_query&f=live`;
         window.open(url, '_blank', 'noopener,noreferrer');
       });
 
@@ -568,4 +569,4 @@
   </script>
 </body>
 </html>
-```[cite: 9]
+```[cite: 8]
