@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What's Goose - Goose Life</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #f9f9f9; color: #333; overflow-x: hidden; }
+    header { text-align: center; margin-bottom: 20px; }
+    h1 { color: #e67e22; margin: 0 0 6px 0; font-size: 2em; letter-spacing: 0.03em; }
+    .site-subtitle { margin: 0 0 14px 0; color: #666; font-size: 0.95em; }
+
+    /* 共通メニューバー */
+    nav { background: #333; border-radius: 6px; padding: 10px; margin-bottom: 14px; display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; }
+    nav a { color: #fff; text-decoration: none; font-size: 0.9em; font-weight: bold; padding: 5px 10px; border-radius: 4px; transition: background 0.2s; }
+    nav a:hover, nav a.active { background: #e67e22; }
+
+    /* ページ紹介文 */
+    .page-desc { margin: 0 0 20px 0; text-align: center; color: #555; font-size: 0.95em; }
+
+    /* 画像セクション */
+    .history-image-card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+    .history-image-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      cursor: zoom-in;
+      transition: opacity 0.15s;
+    }
+    .history-image-card img:hover {
+      opacity: 0.92;
+    }
+    .history-caption {
+      margin: 12px 0 0 0;
+      font-size: 0.92em;
+      line-height: 1.7;
+      color: #444;
+      text-align: left;
+    }
+
+    /* 画像拡大モーダル（全画面表示 / 1倍・クリック位置基準でスクロール補正） */
+    .image-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.92);
+      overflow: auto;
+      padding: 56px 0 32px;
+      box-sizing: border-box;
+    }
+    .image-modal.open {
+      display: block;
+    }
+    .image-modal-toolbar {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 1010;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .image-modal-btn {
+      height: 40px;
+      min-width: 56px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(30, 30, 30, 0.92);
+      color: #fff;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .image-modal-btn:hover {
+      background: #e67e22;
+    }
+    .image-modal-close {
+      width: 40px;
+      min-width: 40px;
+      padding: 0;
+      font-size: 26px;
+      line-height: 1;
+    }
+    .image-modal-inner {
+      display: block;
+      width: fit-content;
+      min-width: 100%;
+    }
+    .image-modal img {
+      display: block;
+      width: 100vw;
+      max-width: none;
+      height: auto;
+      border-radius: 0;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+      cursor: zoom-in;
+      flex-shrink: 0;
+    }
+    .image-modal img.is-zoomed {
+      cursor: zoom-out;
+    }
+
+    /* Anniversary セクション（Discography の .album-block に合わせた配色） */
+    .anniversary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .anniversary-item {
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .anniversary-item.is-today {
+      border-color: #e67e22;
+    }
+    .anniversary-header {
+      padding: 10px 14px;
+      background: #fdf6ef;
+      border-bottom: 1px solid #f0e0cf;
+    }
+    .anniversary-group {
+      font-size: 0.98em;
+      font-weight: bold;
+      color: #333;
+      margin: 0;
+    }
+    .anniversary-body {
+      padding: 12px 14px;
+      background: #fff;
+    }
+    .anniversary-label {
+      font-size: 0.78em;
+      color: #777;
+      margin: 0 0 4px 0;
+    }
+    .anniversary-date {
+      font-size: 0.92em;
+      color: #333;
+      margin: 0 0 10px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .anniversary-count {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0;
+    }
+    .anniversary-badge {
+      display: inline-block;
+      background: #e67e22;
+      color: #fff;
+      font-size: 0.88em;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .anniversary-next {
+      font-size: 0.82em;
+      color: #666;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 700px) {
+      .anniversary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* グループ紹介カード */
+    .group-card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid #e67e22;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .group-header h2 {
+      margin: 0;
+      font-size: 1.35em;
+      color: #e67e22;
+    }
+    .group-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .icon-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid #ddd;
+      background: #fff;
+      color: #444;
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .icon-link svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+    .icon-link:hover {
+      border-color: #e67e22;
+      color: #e67e22;
+      background: #fdf6ef;
+    }
+    .icon-link.disabled {
+      border-color: #e0e0e0;
+      background: #f3f3f3;
+      color: #b0b0b0;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .group-intro {
+      margin: 0 0 16px 0;
+      line-height: 1.7;
+      font-size: 0.95em;
+      color: #444;
+    }
+    .hashtag-link {
+      color: #e67e22;
+      text-decoration: none;
+    }
+    .hashtag-link:hover {
+      text-decoration: underline;
+    }
+    .group-card h3 {
+      margin: 0 0 12px 0;
+      font-size: 1.05em;
+      color: #333;
+    }
+
+    /* アルバム単位のブロック */
+    .album-block {
+      margin-bottom: 18px;
+      border: 1px solid #eee;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .album-block:last-child {
+      margin-bottom: 0;
+    }
+    .album-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding: 10px 14px;
+      background: #fdf6ef;
+      border-bottom: 1px solid #f0e0cf;
+    }
+    .album-title {
+      margin: 0;
+      font-size: 0.98em;
+      font-weight: bold;
+      color: #333;
+    }
+    .album-release {
+      font-size: 0.82em;
+      color: #777;
+      white-space: nowrap;
+    }
+
+    /* 曲ごとのリスト */
+    .track-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .track-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .track-item:last-child {
+      border-bottom: none;
+    }
+    .track-name {
+      font-size: 0.92em;
+      color: #333;
+      line-height: 1.4;
+    }
+    .track-num {
+      display: inline-block;
+      min-width: 1.8em;
+      color: #888;
+      font-size: 0.88em;
+      font-variant-numeric: tabular-nums;
+    }
+    .track-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .stream-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid #ddd;
+      border-radius: 50%;
+      background: #fff;
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .stream-link svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+    .stream-link.spotify {
+      border-color: #1db954;
+      color: #189e47;
+    }
+    .stream-link.spotify:hover {
+      background: #1db954;
+      color: #fff;
+    }
+    .stream-link.youtube {
+      border-color: #e62117;
+      color: #c91d14;
+    }
+    .stream-link.youtube:hover {
+      background: #e62117;
+      color: #fff;
+    }
+    /* リンクがない場合のグレーアウト・無効化スタイル */
+    .stream-link.disabled {
+      border-color: #e0e0e0;
+      color: #b0b0b0;
+      background: #f3f3f3;
+      cursor: default;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* フッター直前コンテンツリンク */
+    .footer-contents {
+      margin-top: 36px;
+      padding: 18px 14px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+      text-align: left;
+    }
+    .footer-contents-title {
+      font-weight: bold;
+      font-size: 0.92em;
+      color: #555;
+      margin-bottom: 10px;
+    }
+    .footer-contents-links {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .footer-contents-links a {
+      color: #e67e22;
+      text-decoration: none;
+      font-size: 0.9em;
+      font-weight: normal;
+    }
+    .footer-contents-links a:hover { text-decoration: underline; }
+
+    footer { text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid #ddd; color: #888; font-size: 0.8em; }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .history-image-card,
+      .group-card { padding: 14px; }
+      .track-item { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 共通SVGアイコン定義 -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <symbol id="icon-web" viewBox="0 0 24 24">
+      <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2zm6.93 6h-3.2a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.07A13.6 13.6 0 0 1 13.66 8h-3.32A13.6 13.6 0 0 1 12 4.07zM4.26 14A7.88 7.88 0 0 1 4 12a7.88 7.88 0 0 1 .26-2h3.38a16.46 16.46 0 0 0 0 4zm.81 2h3.2a15.65 15.65 0 0 0 1.38 3.56A8.03 8.03 0 0 1 5.07 16zm3.2-8h-3.2a8.03 8.03 0 0 1 4.58-3.56A15.65 15.65 0 0 0 8.27 8zM12 19.93A13.6 13.6 0 0 1 10.34 16h3.32A13.6 13.6 0 0 1 12 19.93zM14.34 14H9.66a14.56 14.56 0 0 1 0-4h4.68a14.56 14.56 0 0 1 0 4zm.01 5.56A15.65 15.65 0 0 0 15.73 16h3.2a8.03 8.03 0 0 1-4.58 3.56zM16.36 14a16.46 16.46 0 0 0 0-4h3.38A7.88 7.88 0 0 1 20 12a7.88 7.88 0 0 1-.26 2z"/>
+    </symbol>
+    <symbol id="icon-youtube" viewBox="0 0 24 24">
+      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+    </symbol>
+    <symbol id="icon-instagram" viewBox="0 0 24 24">
+      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+    </symbol>
+    <symbol id="icon-wiki" viewBox="0 0 24 24">
+      <path d="M12.09 13.119c-.936 1.932-2.217 4.548-2.853 5.764-.104.19-.234.287-.39.287-.156 0-.294-.097-.414-.287-.68-1.087-2.61-4.885-4.38-8.38-.584-1.153-.92-1.766-1.267-2.067-.22-.19-.484-.294-.792-.312V6.5h4.346v.829c-.448.03-.75.118-.906.265-.156.147-.19.38-.104.7.156.57 1.384 3.063 3.685 7.48l2.587-5.166-1.737-3.443c-.294-.58-.535-.957-.722-1.13-.187-.174-.47-.275-.847-.303V5.6h4.24v.83c-.43.03-.715.114-.855.25-.14.138-.14.37.002.695l1.296 2.668 1.39-2.763c.16-.315.154-.535-.018-.66-.17-.124-.455-.203-.853-.237V5.6h3.62v.83c-.38.03-.672.126-.875.288-.204.162-.454.516-.75 1.06l-1.91 3.55 2.756 5.424c1.694-3.363 2.86-5.736 3.5-7.118.23-.495.285-.85.166-1.064-.12-.213-.412-.338-.876-.375V6.5h3.88v.83c-.34.045-.63.175-.87.39-.24.215-.56.69-.96 1.425l-4.53 8.51c-.12.226-.255.34-.406.34-.15 0-.285-.114-.405-.34l-2.61-5.14z"/>
+    </symbol>
+    <symbol id="icon-spotify" viewBox="0 0 24 24">
+      <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <h1>Goose Life</h1>
+    <p class="site-subtitle">Goose house / Play.Gooseのファンサイト</p>
+    <nav>
+      <a href="index.html">YouTube</a>
+      <a href="whatsgoose.html" class="active">What's Goose</a>
+      <a href="members.html">Members</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <p class="page-desc">グループでの活動</p>
+
+  <section class="history-image-card">
+    <div class="group-header">
+      <h2>History</h2>
+    </div>
+    <img id="historyImage" src="groups.jpg" alt="Play You. House / Goose house / Play.Goose 変遷図" title="クリックで拡大表示">
+    <p class="history-caption">12名のメンバーの加入・卒業を経て、活動を続けています。</p>
+  </section>
+
+  <!-- Anniversary -->
+  <section class="group-card">
+    <div class="group-header">
+      <h2>Anniversary</h2>
+    </div>
+    <div class="anniversary-grid" id="anniversaryList"></div>
+  </section>
+
+  <!-- Play You. House -->
+  <section class="group-card">
+    <div class="group-header">
+      <h2>Play You. House</h2>
+      <div class="group-links" aria-label="Play You. House 関連リンク">
+        <span class="icon-link disabled" title="公式HP（未設定）" aria-disabled="true"><svg><use href="#icon-web"/></svg></span>
+        <a class="icon-link" href="https://www.youtube.com/channel/UCFDL0NuxUBAvvu1PnIwW2ww" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+        <a class="icon-link" href="https://x.com/GoosehouseJP" target="_blank" rel="noopener" title="X"><svg><use href="#icon-x"/></svg></a>
+        <span class="icon-link disabled" title="Instagram（未設定）" aria-disabled="true"><svg><use href="#icon-instagram"/></svg></span>
+        <a class="icon-link" href="https://ja.wikipedia.org/wiki/PlayYou.House" target="_blank" rel="noopener" title="Wikipedia"><svg><use href="#icon-wiki"/></svg></a>
+      </div>
+    </div>
+    <p class="group-intro">
+      ソニーのウォークマン企画「Play You.」から生まれた音楽プロジェクト。複数のシンガーソングライターが集まり、インターネットでのライブ配信などを行いながら、音楽を発信した。<br>
+      <a class="hashtag-link" href="https://x.com/search?q=%23pyhouse" target="_blank" rel="noopener">#pyhouse</a>
+    </p>
+    <h3>Discography</h3>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Sing</div>
+        <span class="album-release">リリース：2010年11月18日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>Sing</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=iksQUFp1gDg" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Goose house -->
+  <section class="group-card">
+    <div class="group-header">
+      <h2>Goose house</h2>
+      <div class="group-links" aria-label="Goose house 関連リンク">
+        <a class="icon-link" href="https://www.sonymusic.co.jp/artist/goosehouse/" target="_blank" rel="noopener" title="公式HP"><svg><use href="#icon-web"/></svg></a>
+        <a class="icon-link" href="https://www.youtube.com/channel/UCFDL0NuxUBAvvu1PnIwW2ww" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+        <a class="icon-link" href="https://x.com/GoosehouseJP" target="_blank" rel="noopener" title="X"><svg><use href="#icon-x"/></svg></a>
+        <a class="icon-link" href="https://www.instagram.com/goosehousejp/" target="_blank" rel="noopener" title="Instagram"><svg><use href="#icon-instagram"/></svg></a>
+        <a class="icon-link" href="https://ja.wikipedia.org/wiki/Goose_house" target="_blank" rel="noopener" title="Wikipedia"><svg><use href="#icon-wiki"/></svg></a>
+      </div>
+    </div>
+    <p class="group-intro">
+      「Play You. House」終了後、改称する形で始動した音楽グループ。数多くのカバー曲を配信する一方で、オリジナル曲も多数リリース。メンバーによるユニットでのライブや、グループ全体でのライブを開催した。<br>
+      <a class="hashtag-link" href="https://x.com/search?q=%23goose7" target="_blank" rel="noopener">#goose7</a>
+    </p>
+    <h3>Discography</h3>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #01</div>
+        <span class="album-release">リリース：2011年6月26日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>バーチャル#9</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/4kFW3sV8K3YRYG04Qhxdjw?si=667d925ae7994b5f" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=2mXPSsoew9k" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>18歳</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/7a5E9UHLhbHs7udoDuwYAM?si=33900fd396fb44de" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=LITAGDY95g0" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>teens</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1ETQ20mvTciBRxvEVWnMCt?si=210fb0818d4e42cb" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=qKJhvyAv2fY" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">04</span>&quot;JUST FRIENDS&quot;?</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/6mPGkCjfAZ1PR52RBxXumL?si=1b4a6883f37941e1" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=3MEPz665D1E" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">05</span>Sing</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1oR7VE2YJv3kT5XIa0MGMS?si=5ca1601baa324ff3" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=EGqZM0sHBuY" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #02 Sky</div>
+        <span class="album-release">リリース：2011年11月13日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>Sky</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/5cABWMPkbHJOTXHNLRpcZg?si=fb660878b52948c4" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=vk2bq8tPe9g" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>ぱっつん</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1GoDHxZrDGLPAMkDsOCCPB?si=2ec97be50bfe4eab" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=ul8aqTw8-30" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>Sky -English Version-</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/7u4EXkJpcR8KANF5gf4OQf?si=6a8a3c076afc4fcc" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #03 Wandering</div>
+        <span class="album-release">リリース：2012年5月23日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>胸騒ぎナビゲーション</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/4vdnPqCdGnCOFcEfI6GbUt?si=ab05c2ef61e643b4" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=eyNqLvdZY-8" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>Altair ～言えずのI LOVE YOU～</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/6gAojkvacIeRqgfWhdqArj?si=4fa447cdf55648f3" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=Mc-pN4rZK84" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>猫のプシュケ</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/6nb4EfKstAlC0uZZoT5o55?si=c8b337cea8074b83" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=NukkrzLgRjY" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">04</span>待宵草</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/2erBDHz7LjoazWjimGl57N?si=324c20bf2d464dab" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">05</span>VOICE</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/0kB5CqZqHsKS8NVq1wFLCv?si=2039e42d90264394" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=4LkmEIdb4Oo" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">06</span>A・C・T・I On</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/3poqFvDk6uAZYn9pEJO0Iy?si=a4bec73814974dbb" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=PY9qT5FtqHY" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">07</span>photograph</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/4j1DdjqaXTZ5GllzWidvW4?si=2b53c8b5f791482e" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">08</span>言わせないでよ</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/34lMf00e5qGhYkNdMuDiLJ?si=cfac1f222aef4e9a" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">09</span>Color</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/5xdJdiEo4T5xtJvwZOPrNa?si=1cb8070b91624caa" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">10</span>days</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/09jWwcJl9kUVjULrrC5L49?si=0a415fd44a974ead" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">11</span>Sing 2012バージョン</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/3UDN2ISDIBMF1HMW5YvOeP?si=e480c412375743ce" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=jmBDn9WyRKc" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">12</span>バースデーソング</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/2j2TaChpk0O2nhY0B5JjDg?si=fff098ed8c66403b" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=vk9LlFDkCb0" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #04 Beautiful Life</div>
+        <span class="album-release">リリース：2012年10月24日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>Beautiful Life</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=LswZYhaOagY" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>たとえば、君が死んだら</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=2nx81srj44c" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>CHANGE!!</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=4I9dHooPKxQ" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">04</span>Dear my friend</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=s6CLngcj6Z8" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">05</span>サンタクロース</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=2kXM9ZDe0PE" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #05 この指とまれ</div>
+        <span class="album-release">リリース：2013年3月20日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>この指とまれ</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=zZ1g2tAXqWQ" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #06 サクラへ</div>
+        <span class="album-release">リリース：2013年3月20日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>サクラへ</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=nCOoxRs9IOQ" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #07 Soundtrack?</div>
+        <span class="album-release">リリース：2013年7月30日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>Extra</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>タイムマシン</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=6c_X3wyarLo" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>3/4</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=Galpr9dwJuk" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">04</span>真夏のミッション</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=__ZMWE2oMI0" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">05</span>ここにいるよ</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">06</span>グッドモーニング</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">07</span>ふたつの月</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">08</span>今、走れ!</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=aB8VTpTQ6zk" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">09</span>ごはんを食べよう</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=jG_khMzhAGc" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">10</span>五線譜の空</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=Od7OzjWePYg" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">11</span>永遠の八月</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=UTmaAW-ZE50" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #08 オトノナルホウヘ→</div>
+        <span class="album-release">リリース：2014年2月19日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>オトノナルホウヘ→</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/00A6UotmjNbFETBb8YCUmG?si=fb63bb944f4240dc" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=ONNFHTOueXo" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>恋はヒラひらり</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/0ShNvv9fpT0Gj6a4PvXlta?si=ea3bf003020141a0" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=2F1G2r59oZk" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #09 光るなら</div>
+        <span class="album-release">リリース：2014年11月19日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>光るなら</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/2cwvwUyyjjFsv55EywX9Zo?si=7bb963633f44490f" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=SnXkhkEvNIM" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>冬のエピローグ</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/7zcc06NeR3dtaLgTC9iwWC?si=448239ae63fd4c84" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=8dJVuB5qBVU" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #10 Milk</div>
+        <span class="album-release">リリース：2015年2月25日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>光るなら</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/2BlDX1yfT0ea5wo0vjCKKa?si=ee4d5371c9124a00" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=SnXkhkEvNIM" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>オトノナルホウヘ→</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/0dDMGZ8oN7JTpSZk46ipc5?si=45045a554dc643e5" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=ONNFHTOueXo" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>恋するMerry-Go-Round</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/3C8t4MLYJQsnX3QcPNgXKJ?si=a02a884340464fe8" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=kxWHb0pUigg" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">04</span>コバルトの街</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/75yD4ysO3znQX8qiX3DLNk?si=fab7369f05094ba8" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">05</span>Perfume</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/34b1nsV5B2yoapxri3EMX7?si=d56e8f1591b14515" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">06</span>Pop Up!</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/6TJ1GJoynC3DXiQVs3OjwQ?si=e5d30292c187410a" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=KqBZIxoe7OI" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">07</span>L.I.P&#39;s</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/0iliT820UR0O40meQDysPp?si=cf7a08a502fc4e6a" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">08</span>笑ったままで</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/3a0H2ZfXQDtD7YM038OiYo?si=32f4b817a09a4a19" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=cnQhFRSvVtQ" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #11 Bitter</div>
+        <span class="album-release">リリース：2015年2月25日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>Sing 2015</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=AwC5k3hpuGY" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>ドミノエフェクト</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=ZmJD-7A6H2A" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>ハルノヒ -合唱-</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">04</span>Humming bird</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=iQ8MS6W9pF4" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">05</span>トーキョー・シティ</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">06</span>セダンガール</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=jPClvL9a03M" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">07</span>シオン</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">08</span>未来の足跡</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #12 LOVE &amp; LIFE</div>
+        <span class="album-release">リリース：2015年12月9日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>LOVE &amp; LIFE</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/album/2DJO8uI3b8IsQxmVmzxdXT?si=p8txilslSl6DAe1WsUJLfA" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=UBc4d0xMRDo" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>NonStop! Journey</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/2UDNWGHiVE2P8bwiGL6B0q?si=8d4edc664df742dc" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=bhjCc-gKVvQ" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">恋愛小説と、通過列車と、1gのため息。</div>
+        <span class="album-release">リリース：2016年7月6日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>放課後ヒロイン</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=CKl-rk50NMo" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>ひだまり</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=H8EFIge77XY" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>25時のシンデレラ</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=V-KC0sxO0Y8" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">04</span>失くした恋の忘れ方</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=wQeM-x1mtFk" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">05</span>ずるいよ!</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=l4h4R1-FyYA" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">06</span>泣かないのは、もう</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=V0Er6P8p0T0" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">07</span>年上の彼女</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=C7WtyHNqs4w" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #13 Fly High, So High</div>
+        <span class="album-release">リリース：2016年8月10日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>Fly High, So High</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1xy3z5KKrfcJPCI7eUHzpi?si=a649d82f6d4a4de8" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=wG6WP2Hqd9w" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>Best friend</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/2RmfLq3XLJ8mYlqWwPCtL4?si=913980ee320342d6" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=a5IzdMcC9uw" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #14 僕らだけの等身大</div>
+        <span class="album-release">リリース：2017年1月6日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>僕らだけの等身大</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/13xqthMhUtfpWVwa9J1aQ6?si=21e8e30f7ac34e07" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=3Rw3KiPgQ50" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>風船</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1dZC4KTnSyrhdBx228kkYd?si=f53e282fc23e4b58" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #15 HEPTAGON</div>
+        <span class="album-release">リリース：2017年2月22日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>僕らだけの等身大</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/3XVqjTK9cnLhxlN83ya4sQ?si=1c3537b5aabb4cd7" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=3Rw3KiPgQ50" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>Fly High, So High</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/2FR50wpQLWdoxkcqI3HBy4?si=05797d27650f4dbc" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=wG6WP2Hqd9w" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>You</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/3PIArSjZibCNyNkwqD335N?si=0ce13eb84a99489d" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=rjxmDJLAkaM" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">04</span>恋と雨</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/0IfdMWnBICpXI9KFqkxEoJ?si=e3c53fe5ee184ec1" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">05</span>MUSIC ～涙の虹～</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/0aNLqm3037Sna7PmBysmg2?si=3a65b3de6b004233" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=dJ-Px0dZH8A" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">06</span>ALL MY LOVE</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/4zx0UFTHCpmVVbyNO238jT?si=e0016d7f5b1243d0" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=zJIJ16aaHU4&amp;t=5839s" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">07</span>君に拍手を</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/0hhfdwE7C3eMxQTWmzqVWO?si=884f270da0164925" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">08</span>悪い王様のお話</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1JI0mJXOsk3MJXpVnQlulE?si=13482d8d9d964433" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">09</span>あの日の歌</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/59zjhQUSoa1tc57QZlozj8?si=fb4e4894900744a8" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=3UxDVgbqIO4&amp;t=1383.5s" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">10</span>LOVE &amp; LIFE</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/3KO9MeQ9i5e0sFvSA6Q3ei?si=2bb49dbcd8a244fa" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=UBc4d0xMRDo" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #16 笑顔の花</div>
+        <span class="album-release">リリース：2017年11月22日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>笑顔の花</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/6cyqAiKRpgbWsKOmwEMDiq?si=526a242809e54d36" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=FARxrW_mzkM" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>何もかも有り余っている こんな時代も</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/4Vvg4vWIQ7LYfooNHEv5xt?si=450402a8aadc4da0" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=_uJU-ZiRvrM" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>I come back to you</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/3ZVW6tYL8dhc9BLT5Q53Sj?si=075f4f3c12784a8a" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Goose house Phrase #17 Flight</div>
+        <span class="album-release">リリース：2018年4月11日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>春の涙を</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1RzBMP3qQFzIRcFgJvbNjt?si=3aa6ceac3b024aa5" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=-cxSzWc1nRw" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>#記念写真</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/4T213WJq7QnA6xeQN89IYX?si=bcdd052e1e6240e8" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=K0kog-MfnPE" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>Bad Luck</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1iisuhV7TJSrcBLfGZE7Vn?si=f2494a628d364cc1" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">04</span>無邪気な冒険心</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/2HEaLVDtUaxk5o47VexGtT?si=03f9f73481414e37" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">05</span>地図にない道</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/3fv9Qn8phg7FIU65ABqq8D?si=b4c51806aee84f50" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">06</span>スイングガール</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/2VLFzoOv1yOjqVckkxvJ7a?si=81fee704b7454b3d" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">07</span>ジョンとヨーコ</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1ueBoCd7ivRWjyn6LnTRXM?si=1b8bbbd0655a4329" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=hw5DmaD939A" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">08</span>Laugh</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/6GbPinEdTYnYibvcJKSlil?si=2f11a9bc91764403" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">09</span>何もかも有り余っている こんな時代も</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/20H02CNvEy9CVCLOqJOSgs?si=98b34230f8cd437f" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=_uJU-ZiRvrM" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">10</span>繋ぐひと</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/5AKV1vAR0i0LAsjNBdBcqG?si=8176a79d333e4807" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=AO9v1jliqx4" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">11</span>笑顔の花</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1oRb3axA5paOrk0MoaKfVi?si=19ec1adc88e14de6" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=FARxrW_mzkM" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Play.Goose -->
+  <section class="group-card">
+    <div class="group-header">
+      <h2>Play.Goose</h2>
+      <div class="group-links" aria-label="Play.Goose 関連リンク">
+        <a class="icon-link" href="https://playgoose.jp/" target="_blank" rel="noopener" title="公式HP"><svg><use href="#icon-web"/></svg></a>
+        <a class="icon-link" href="https://www.youtube.com/channel/UCx66obAJ42B0XwHIm_iupkw" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+        <a class="icon-link" href="https://x.com/playgoosejp" target="_blank" rel="noopener" title="X"><svg><use href="#icon-x"/></svg></a>
+        <a class="icon-link" href="https://www.instagram.com/playgoosejp/" target="_blank" rel="noopener" title="Instagram"><svg><use href="#icon-instagram"/></svg></a>
+        <a class="icon-link" href="https://ja.wikipedia.org/wiki/PlayYou.House" target="_blank" rel="noopener" title="Wikipedia"><svg><use href="#icon-wiki"/></svg></a>
+      </div>
+    </div>
+    <p class="group-intro">
+      「Goose house」から巣立ったメンバーにより始まった音楽グループ。中心となる「コアメンバー」と、企画ごとに参加する「フィーチャリングメンバー」からなる体制をとる。コンセプトは「世界一音楽を楽しむ場所」。<br>
+      <a class="hashtag-link" href="https://x.com/search?q=%23playgoose" target="_blank" rel="noopener">#playgoose</a>
+    </p>
+    <h3>Discography</h3>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">Play this song</div>
+        <span class="album-release">リリース：2019年1月1日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>Play this song</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/album/6CUDHBsEwZ1OoyobtG3CiY?si=2188db14f28d4e3d" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=VWl9W4um-qc" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">∞Answers</div>
+        <span class="album-release">リリース：2019年9月21日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>Prelude -inst.-</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/4EGuiABefV1C7ih7fGmXEf?si=4050fa66730d421f" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>サケベミライヘ→</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/6ogJ9P1qn2JpkAJvtUyL4j?si=b5df0987f4d4472d" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=jPjG5xZEBDI" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>Reversi</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/03sxkmPR7v7sPa0AEmRZlG?si=ac2e9c6332104b83" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=_85V1MXz0jo" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">04</span>プロポーズ 2019</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1oYqGekmB7kKFU3ZckhzCN?si=51a3ed211d7e43ce" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=Gpnj27IFqzs" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">05</span>Count Up!</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/7b0Il3wzWrKhA6u2W62lFh?si=02db2a84dd584ccb" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=_su2Xx4iZ-Y" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">06</span>Dawn of adventure -inst.-</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1XyYhXH7lKSLSaA8Rw0Hfe?si=cb967711449c4e12" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <span class="stream-link youtube disabled" aria-disabled="true" tabindex="-1" title="YouTube（未設定）"><svg><use href="#icon-youtube"/></svg></span>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">07</span>海賊旗</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/0OMXBQVEoKurOBAk6fcIK6?si=113d98d0b54c40c0" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=09VjcF_vp9o&amp;t=3945s" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">08</span>かくれんぼ</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/5Y2IIgINVIaR4TUDn2NqkO?si=1b601633ce94474d" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=C59zJ-olG34" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">09</span>Play this song</span>
+          <div class="track-links">
+            <a class="stream-link spotify" href="https://open.spotify.com/intl-ja/track/1nTOwoLvo3Sw39818Mx227?si=1706dc66aa5044b8" target="_blank" rel="noopener" title="Spotify"><svg><use href="#icon-spotify"/></svg></a>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=VWl9W4um-qc" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="album-block">
+      <div class="album-header">
+        <div class="album-title">∞Evolution[s]</div>
+        <span class="album-release">リリース：2023年7月30日</span>
+      </div>
+      <ul class="track-list">
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">01</span>invisible Hi-Five!</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=h89f2-87Gec" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">02</span>まあるい目～愛の花束～</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=Bu6W0JGzkWo" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">03</span>Open Sesame</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=fe3c5vgH9ZE&amp;t=1187s" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">04</span>シャンプー</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=BKkzZBrLXVs" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">05</span>Evolution[s]</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=dHMB4lVPB80" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">06</span>RED or BLUE?</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=3hKqNvi3uck" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">07</span>I AM BUG</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=4TT-jgIcCek" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+        <li class="track-item">
+          <span class="track-name"><span class="track-num">08</span>ずっといっしょ</span>
+          <div class="track-links">
+            <span class="stream-link spotify disabled" aria-disabled="true" tabindex="-1" title="Spotify（未設定）"><svg><use href="#icon-spotify"/></svg></span>
+            <a class="stream-link youtube" href="https://www.youtube.com/watch?v=Qi58Ca6ogMo&amp;t=1864.5s" target="_blank" rel="noopener" title="YouTube"><svg><use href="#icon-youtube"/></svg></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 画像拡大モーダル -->
+  <div id="imageModal" class="image-modal" aria-hidden="true" role="dialog" aria-label="画像拡大表示">
+    <div class="image-modal-toolbar">
+      <button type="button" class="image-modal-btn" id="imageZoomToggle">全画面</button>
+      <button type="button" class="image-modal-btn image-modal-close" id="imageModalClose" aria-label="閉じる">&times;</button>
+    </div>
+    <div class="image-modal-inner" id="imageModalInner">
+      <img id="imageModalImg" src="" alt="">
+    </div>
+  </div>
+
+  <div class="footer-contents" aria-label="コンテンツ一覧">
+    <div class="footer-contents-title">コンテンツ</div>
+    <div class="footer-contents-links">
+      <a href="index.html">YouTube</a>
+      <a href="whatsgoose.html">What's Goose</a>
+      <a href="members.html">Members</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="about.html">About</a>
+    </div>
+  </div>
+  <footer>
+    Goose Life - ファンが運営する非公式サイト
+    <div id="copyrightYear" style="margin-top: 6px;">© 2026 kokemaru</div>
+  </footer>
+
+  <script>
+    (function updateCopyrightYear() {
+      const el = document.getElementById('copyrightYear');
+      if (!el) return;
+      el.textContent = `© ${new Date().getFullYear()} kokemaru`;
+    })();
+
+    (function initAnniversaries() {
+      const container = document.getElementById('anniversaryList');
+      if (!container) return;
+
+      const items = [
+        { name: 'Play You. House', year: 2010, month: 6, day: 19 },
+        { name: 'Goose house', year: 2011, month: 5, day: 7 },
+        { name: 'Play.Goose', year: 2018, month: 11, day: 26 }
+      ];
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const msPerDay = 24 * 60 * 60 * 1000;
+
+      container.innerHTML = items.map((item) => {
+        const currentYear = today.getFullYear();
+        const thisYearAnniv = new Date(currentYear, item.month - 1, item.day);
+        const isToday = thisYearAnniv.getTime() === today.getTime();
+
+        let years = currentYear - item.year;
+        if (today < thisYearAnniv) {
+          years -= 1;
+        }
+
+        const nextYears = years + 1;
+        const nextAnniv = new Date(item.year + nextYears, item.month - 1, item.day);
+        const daysLeft = Math.round((nextAnniv.getTime() - today.getTime()) / msPerDay);
+
+        const nextText = isToday
+          ? `🎉 本日${years}周年！（${nextYears}周年まであと${daysLeft}日）`
+          : `${nextYears}周年まであと ${daysLeft}日`;
+
+        return `
+          <div class="anniversary-item${isToday ? ' is-today' : ''}">
+            <div class="anniversary-header">
+              <div class="anniversary-group">${item.name}</div>
+            </div>
+            <div class="anniversary-body">
+              <div class="anniversary-label">第1回放送日</div>
+              <div class="anniversary-date">${item.year}年${item.month}月${item.day}日</div>
+              <p class="anniversary-count">
+                <span class="anniversary-badge">${years}周年</span>
+                <span class="anniversary-next">${nextText}</span>
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    })();
+
+    (function initImageModal() {
+      const img = document.getElementById('historyImage');
+      const modal = document.getElementById('imageModal');
+      const modalInner = document.getElementById('imageModalInner');
+      const modalImg = document.getElementById('imageModalImg');
+      const zoomBtn = document.getElementById('imageZoomToggle');
+      const closeBtn = document.getElementById('imageModalClose');
+      if (!img || !modal || !modalInner || !modalImg || !zoomBtn || !closeBtn) return;
+
+      // 0: 全画面表示 / 1: 1倍（元画像等倍）
+      const modes = ['fit', '1x'];
+      const modeLabels = ['全画面', '1倍'];
+      let modeIndex = 0;
+
+      function getTargetWidth(mode) {
+        const viewportWidth = modal.clientWidth || window.innerWidth;
+        const naturalWidth = modalImg.naturalWidth || viewportWidth;
+        if (mode === 'fit') return viewportWidth;
+        return Math.max(viewportWidth, naturalWidth);
+      }
+
+      function applyMode(index, clientX, clientY) {
+        modeIndex = ((index % modes.length) + modes.length) % modes.length;
+        const mode = modes[modeIndex];
+
+        const prevRect = modalImg.getBoundingClientRect();
+        const prevWidth = prevRect.width || (modal.clientWidth || window.innerWidth);
+        const prevHeight = prevRect.height || prevWidth;
+
+        const hasClick = typeof clientX === 'number' && typeof clientY === 'number';
+        const pointerXInModal = hasClick ? (clientX - modal.getBoundingClientRect().left) : (modal.clientWidth / 2);
+        const pointerYInModal = hasClick ? (clientY - modal.getBoundingClientRect().top) : (modal.clientHeight / 2);
+
+        const imageOffsetX = prevRect.left - modal.getBoundingClientRect().left;
+        const imageOffsetY = prevRect.top - modal.getBoundingClientRect().top;
+
+        const ratioX = Math.min(1, Math.max(0, (pointerXInModal - imageOffsetX) / prevWidth));
+        const ratioY = Math.min(1, Math.max(0, (pointerYInModal - imageOffsetY) / prevHeight));
+
+        const nextWidth = getTargetWidth(mode);
+        modalImg.style.width = `${nextWidth}px`;
+        modalImg.classList.toggle('is-zoomed', mode !== 'fit');
+        zoomBtn.textContent = modeLabels[modeIndex];
+
+        if (mode === 'fit' && !hasClick) {
+          modal.scrollLeft = 0;
+          modal.scrollTop = 0;
+          return;
+        }
+
+        requestAnimationFrame(() => {
+          const nextRect = modalImg.getBoundingClientRect();
+          const nextHeight = nextRect.height || nextWidth;
+          const desiredLeft = (nextRect.left - modal.getBoundingClientRect().left) + modal.scrollLeft + (nextWidth * ratioX) - pointerXInModal;
+          const desiredTop = (nextRect.top - modal.getBoundingClientRect().top) + modal.scrollTop + (nextHeight * ratioY) - pointerYInModal;
+
+          modal.scrollLeft = Math.max(0, desiredLeft);
+          modal.scrollTop = Math.max(0, desiredTop);
+        });
+      }
+
+      function openModal() {
+        modalImg.src = img.currentSrc || img.src;
+        modalImg.alt = img.alt;
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+
+        const initFit = () => {
+          modeIndex = 0;
+          modalImg.style.width = `${modal.clientWidth || window.innerWidth}px`;
+          modalImg.classList.remove('is-zoomed');
+          zoomBtn.textContent = modeLabels[0];
+          modal.scrollLeft = 0;
+          modal.scrollTop = 0;
+        };
+
+        if (modalImg.complete && modalImg.naturalWidth > 0) {
+          initFit();
+        } else {
+          modalImg.addEventListener('load', initFit, { once: true });
+        }
+      }
+
+      function closeModal() {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      img.addEventListener('click', openModal);
+      zoomBtn.addEventListener('click', function () {
+        applyMode(modeIndex + 1);
+      });
+      modalImg.addEventListener('click', function (e) {
+        e.stopPropagation();
+        applyMode(modeIndex + 1, e.clientX, e.clientY);
+      });
+      closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal || e.target === modalInner) closeModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('open')) {
+          closeModal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Members - Goose Life</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #f9f9f9; color: #333; overflow-x: hidden; }
+    header { text-align: center; margin-bottom: 20px; }
+    h1 { color: #e67e22; margin: 0 0 6px 0; font-size: 2em; letter-spacing: 0.03em; }
+    .site-subtitle { margin: 0 0 14px 0; color: #666; font-size: 0.95em; }
+
+    /* 共通メニューバー */
+    nav { background: #333; border-radius: 6px; padding: 10px; margin-bottom: 14px; display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; }
+    nav a { color: #fff; text-decoration: none; font-size: 0.9em; font-weight: bold; padding: 5px 10px; border-radius: 4px; transition: background 0.2s; }
+    nav a:hover, nav a.active { background: #e67e22; }
+
+    .page-desc { margin: 0 0 20px 0; text-align: center; color: #555; font-size: 0.95em; }
+
+    /* メンバー一覧（上から順に1列で並べる） */
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .member-row {
+      background: #fff;
+      padding: 18px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+    }
+    .avatar-box {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid #e67e22;
+      background: #fdf6ef;
+      color: #e67e22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.2em;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .avatar-box.no-img img { display: none; }
+    .avatar-box:not(.no-img) .avatar-fallback { display: none; }
+
+    .member-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .member-name-wrap {
+      border-bottom: 2px solid #e67e22;
+      padding-bottom: 6px;
+    }
+    .member-name-wrap h2 {
+      margin: 0;
+      font-size: 1.25em;
+      color: #e67e22;
+    }
+    .member-meta {
+      margin: 0;
+      font-size: 0.9em;
+      line-height: 1.65;
+      color: #444;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .meta-row {
+      display: flex;
+      gap: 10px;
+    }
+    .meta-label {
+      color: #777;
+      min-width: 96px;
+      flex-shrink: 0;
+    }
+    .meta-value {
+      padding-left: 1em;
+    }
+    .hashtag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      padding-left: 1em;
+    }
+    .hashtag-link {
+      color: #e67e22;
+      text-decoration: none;
+    }
+    .hashtag-link:hover {
+      text-decoration: underline;
+    }
+    .link-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 2px;
+    }
+    .unit-section {
+      border-top: 1px solid #eee;
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .link-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .unit-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88em;
+      font-weight: bold;
+      color: #444;
+    }
+    .member-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .icon-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #ddd;
+      background: #fff;
+      color: #444;
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .icon-link svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+    .icon-link:hover {
+      border-color: #e67e22;
+      color: #e67e22;
+      background: #fdf6ef;
+    }
+    .icon-link.disabled {
+      border-color: #e0e0e0;
+      background: #f3f3f3;
+      color: #b0b0b0;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* フッター直前コンテンツリンク */
+    .footer-contents {
+      margin-top: 36px;
+      padding: 18px 14px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+      text-align: left;
+    }
+    .footer-contents-title {
+      font-weight: bold;
+      font-size: 0.92em;
+      color: #555;
+      margin-bottom: 10px;
+    }
+    .footer-contents-links {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .footer-contents-links a {
+      color: #e67e22;
+      text-decoration: none;
+      font-size: 0.9em;
+      font-weight: normal;
+    }
+    .footer-contents-links a:hover { text-decoration: underline; }
+
+    footer { text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid #ddd; color: #888; font-size: 0.8em; }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .member-row { padding: 14px; gap: 12px; }
+      .avatar-box { width: 58px; height: 58px; font-size: 1em; }
+      .meta-row { flex-direction: column; gap: 2px; }
+      .meta-label { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 共通SVGアイコン定義 -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <symbol id="icon-web" viewBox="0 0 24 24">
+      <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2zm6.93 6h-3.2a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.07A13.6 13.6 0 0 1 13.66 8h-3.32A13.6 13.6 0 0 1 12 4.07zM4.26 14A7.88 7.88 0 0 1 4 12a7.88 7.88 0 0 1 .26-2h3.38a16.46 16.46 0 0 0 0 4zm.81 2h3.2a15.65 15.65 0 0 0 1.38 3.56A8.03 8.03 0 0 1 5.07 16zm3.2-8h-3.2a8.03 8.03 0 0 1 4.58-3.56A15.65 15.65 0 0 0 8.27 8zM12 19.93A13.6 13.6 0 0 1 10.34 16h3.32A13.6 13.6 0 0 1 12 19.93zM14.34 14H9.66a14.56 14.56 0 0 1 0-4h4.68a14.56 14.56 0 0 1 0 4zm.01 5.56A15.65 15.65 0 0 0 15.73 16h3.2a8.03 8.03 0 0 1-4.58 3.56zM16.36 14a16.46 16.46 0 0 0 0-4h3.38A7.88 7.88 0 0 1 20 12a7.88 7.88 0 0 1-.26 2z"/>
+    </symbol>
+    <symbol id="icon-youtube" viewBox="0 0 24 24">
+      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+    </symbol>
+    <symbol id="icon-spotify" viewBox="0 0 24 24">
+      <path d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12S6.2 22.5 12 22.5 22.5 17.8 22.5 12 17.8 1.5 12 1.5zm4.82 15.16c-.19.31-.59.41-.9.22-2.46-1.5-5.56-1.84-9.22-1.01-.35.08-.7-.14-.78-.49-.08-.35.14-.7.49-.78 4-.91 7.43-.52 10.19 1.16.31.19.41.59.22.9zm1.29-2.87c-.24.39-.74.51-1.13.27-2.82-1.73-7.11-2.23-10.45-1.22-.44.13-.9-.11-1.03-.55-.13-.44.11-.9.55-1.03 3.81-1.16 8.54-.6 11.79 1.4.39.24.51.74.27 1.13zm.11-2.99c-3.38-2.01-8.95-2.19-12.18-1.21-.52.16-1.07-.14-1.23-.66-.16-.52.14-1.07.66-1.23 3.71-1.13 9.86-.91 13.75 1.4.47.28.63.89.35 1.36-.28.47-.89.63-1.36.34z"/>
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+    </symbol>
+    <symbol id="icon-instagram" viewBox="0 0 24 24">
+      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+    </symbol>
+    <symbol id="icon-note" viewBox="0 0 24 24">
+      <path d="M5 4h11a3 3 0 0 1 3 3v13h-3.5V8.5A1.5 1.5 0 0 0 14 7H8.5V20H5V4z"/>
+    </symbol>
+    <symbol id="icon-wiki" viewBox="0 0 24 24">
+      <path d="M12.09 13.119c-.936 1.932-2.217 4.548-2.853 5.764-.104.19-.234.287-.39.287-.156 0-.294-.097-.414-.287-.68-1.087-2.61-4.885-4.38-8.38-.584-1.153-.92-1.766-1.267-2.067-.22-.19-.484-.294-.792-.312V6.5h4.346v.829c-.448.03-.75.118-.906.265-.156.147-.19.38-.104.7.156.57 1.384 3.063 3.685 7.48l2.587-5.166-1.737-3.443c-.294-.58-.535-.957-.722-1.13-.187-.174-.47-.275-.847-.303V5.6h4.24v.83c-.43.03-.715.114-.855.25-.14.138-.14.37.002.695l1.296 2.668 1.39-2.763c.16-.315.154-.535-.018-.66-.17-.124-.455-.203-.853-.237V5.6h3.62v.83c-.38.03-.672.126-.875.288-.204.162-.454.516-.75 1.06l-1.91 3.55 2.756 5.424c1.694-3.363 2.86-5.736 3.5-7.118.23-.495.285-.85.166-1.064-.12-.213-.412-.338-.876-.375V6.5h3.88v.83c-.34.045-.63.175-.87.39-.24.215-.56.69-.96 1.425l-4.53 8.51c-.12.226-.255.34-.406.34-.15 0-.285-.114-.405-.34l-2.61-5.14z"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <h1>Goose Life</h1>
+    <p class="site-subtitle">Goose house / Play.Gooseのファンサイト</p>
+    <nav>
+      <a href="index.html">YouTube</a>
+      <a href="whatsgoose.html">What's Goose</a>
+      <a href="members.html" class="active">Members</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <p class="page-desc">メンバー紹介</p>
+
+  <main>
+    <div class="member-list" id="memberList"></div>
+  </main>
+
+  <div class="footer-contents" aria-label="コンテンツ一覧">
+    <div class="footer-contents-title">コンテンツ</div>
+    <div class="footer-contents-links">
+      <a href="index.html">YouTube</a>
+      <a href="whatsgoose.html">What's Goose</a>
+      <a href="members.html">Members</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="about.html">About</a>
+    </div>
+  </div>
+  <footer>
+    Goose Life - ファンが運営する非公式サイト
+    <div id="copyrightYear" style="margin-top: 6px;">© 2026 kokemaru</div>
+  </footer>
+
+  <script>
+    (function updateCopyrightYear() {
+      const el = document.getElementById('copyrightYear');
+      if (el) el.textContent = `© ${new Date().getFullYear()} kokemaru`;
+    })();
+
+    const LINKS = {
+      dize: {
+        web: "https://linktr.ee/dize1104",
+        youtube: "https://www.youtube.com/@dize1104",
+        spotify: "https://open.spotify.com/artist/12M1fPDF8xQGqI1LlU3b4E",
+        x: "https://x.com/dize1104",
+        instagram: "https://www.instagram.com/dize1104",
+        note: "",
+        wiki: "https://ja.wikipedia.org/wiki/D-iZe"
+      },
+      kudo: {
+        web: "",
+        youtube: "",
+        spotify: "https://open.spotify.com/artist/2KSIEow0VKcEd7VY8TIFpR",
+        x: "https://x.com/kkshuhei",
+        instagram: "https://www.instagram.com/kkshuhei",
+        note: "https://note.com/kkshuhei",
+        wiki: ""
+      },
+      kk: {
+        web: "https://linktr.ee/kudokimu",
+        youtube: "https://www.youtube.com/@K.K.Official_ch",
+        spotify: "https://open.spotify.com/artist/3OwUrbDRPR9yQOCa2u6pwj",
+        x: "https://x.com/kudokimu",
+        instagram: "https://www.instagram.com/kudokimu",
+        note: "https://note.com/kudotokimura",
+        wiki: ""
+      },
+      kimura: {
+        web: "",
+        youtube: "",
+        spotify: "",
+        x: "https://x.com/kkmasahide",
+        instagram: "https://www.instagram.com/kkmasahide",
+        note: "https://note.com/kkmasahide",
+        wiki: ""
+      },
+      kimuraMinoshima: {
+        web: "",
+        youtube: "https://www.youtube.com/channel/UCkTKpPqLrAyo8QgcaZEkvYA",
+        spotify: "",
+        x: "https://x.com/kimuraminoshima",
+        instagram: "",
+        note: "",
+        wiki: ""
+      },
+      saito: {
+        web: "https://www.saitojohnny.net",
+        youtube: "https://www.youtube.com/@saitojohnny.singer",
+        spotify: "https://open.spotify.com/artist/3n6JvdBbF0tTyUnz6y7QoM",
+        x: "https://x.com/saito_johnny",
+        instagram: "https://www.instagram.com/saitojohnny1027",
+        note: "https://note.com/saitojohnny",
+        wiki: "https://ja.wikipedia.org/wiki/齊藤ジョニー"
+      },
+      yokoScrolls: {
+        web: "",
+        youtube: "https://www.youtube.com/@yokoscrolls",
+        spotify: "",
+        x: "",
+        instagram: "https://www.instagram.com/yokoscrolls",
+        note: "",
+        wiki: ""
+      },
+      backToTheHoliday: {
+        web: "https://backtotheholiday.com",
+        youtube: "https://www.youtube.com/@BacktotheHoliday",
+        spotify: "https://open.spotify.com/artist/1A8bvWTdTMSLyXisPgIspl",
+        x: "https://x.com/backttholiday",
+        instagram: "https://www.instagram.com/backtotheholiday",
+        note: "",
+        wiki: ""
+      },
+      takebuchi: {
+        web: "https://keitakebuchi.bitfan.id",
+        youtube: "https://www.youtube.com/@keitakebuchi",
+        spotify: "https://open.spotify.com/artist/2BXz3nKvKeJfnaj3bkVsnf",
+        x: "https://x.com/keibambooty",
+        instagram: "https://www.instagram.com/keibamboo",
+        note: "",
+        wiki: "https://ja.wikipedia.org/wiki/竹渕慶"
+      },
+      tetraPlus: {
+        web: "",
+        youtube: "",
+        spotify: "",
+        x: "https://x.com/tetra_plus",
+        instagram: "",
+        note: "",
+        wiki: "https://ja.wikipedia.org/wiki/Tetra%2B"
+      },
+      kanda: {
+        web: "https://www.kandarioka.com",
+        youtube: "https://www.youtube.com/@kandarioka",
+        spotify: "https://open.spotify.com/artist/3ii6QLX51Y5hvUSssRb5LP",
+        x: "https://x.com/re_okari",
+        instagram: "https://www.instagram.com/riokanda_ri",
+        note: "",
+        wiki: "https://ja.wikipedia.org/wiki/神田莉緒香"
+      },
+      sekitori: {
+        web: "https://www.sekitorihana.com",
+        youtube: "https://www.youtube.com/@sekitorihana",
+        spotify: "https://open.spotify.com/artist/68AgFdMHxeVZ8cUX31HlCq",
+        x: "https://x.com/dosukoi87",
+        instagram: "https://www.instagram.com/dosukoi87",
+        note: "https://note.com/sekitorihana",
+        wiki: "https://ja.wikipedia.org/wiki/関取花"
+      },
+      takezawa: {
+        web: "https://migiwa.yokohama",
+        youtube: "https://www.youtube.com/@migiwatakezawa8822",
+        spotify: "https://open.spotify.com/artist/5boShpCGGbDgZGz0rMr8fW",
+        x: "https://x.com/migiwaaaaaaaaaa",
+        instagram: "https://www.instagram.com/migiwaaaaaaaaaa",
+        note: "https://note.com/sugarandcaffeine",
+        wiki: "https://ja.wikipedia.org/wiki/竹澤汀"
+      },
+      cinematographe: {
+        web: "https://cinemato.tokyo",
+        youtube: "https://www.youtube.com/@cinematographeofficial",
+        spotify: "https://open.spotify.com/artist/796L4vitQxqsxOaYtamYhJ",
+        x: "",
+        instagram: "https://www.instagram.com/cinematographe_official",
+        note: "",
+        wiki: ""
+      },
+      nakamura: {
+        web: "https://nakamura-chihiro.com",
+        youtube: "https://www.youtube.com/@nakamurachihiro",
+        spotify: "https://open.spotify.com/artist/2cJm6Joc2W2bnWyuG7O1Ev",
+        x: "https://x.com/chihiro0615",
+        instagram: "https://www.instagram.com/nanakanakamurachihiro",
+        note: "",
+        wiki: "https://ja.wikipedia.org/wiki/中村千尋"
+      },
+      tarariran: {
+        web: "",
+        youtube: "",
+        spotify: "",
+        x: "https://x.com/tarariran_bot",
+        instagram: "",
+        note: "",
+        wiki: ""
+      },
+      higosatsuma: {
+        web: "https://www.arigatomusic.co.jp/higosatsuma",
+        youtube: "https://www.youtube.com/@official7110",
+        spotify: "https://open.spotify.com/artist/5Ei3EPinId3xDn5awYE3J0",
+        x: "https://x.com/higosatsuma",
+        instagram: "",
+        note: "",
+        wiki: ""
+      },
+      manami: {
+        web: "",
+        youtube: "https://www.youtube.com/channel/UCib6WFved47Ov5hHdZINM5w",
+        spotify: "https://open.spotify.com/artist/3zPCd2JuV9TpqQ4LxavsIC",
+        x: "https://x.com/manamimushiii",
+        instagram: "https://www.instagram.com/manamimushiii",
+        note: "",
+        wiki: ""
+      },
+      annyPump: {
+        web: "",
+        youtube: "",
+        spotify: "https://open.spotify.com/artist/3zrlViji1m3aRMC6MiTyC4",
+        x: "",
+        instagram: "",
+        note: "",
+        wiki: ""
+      },
+      theKertiOkkar: {
+        web: "",
+        youtube: "https://www.youtube.com/@thekertiokkar557",
+        spotify: "",
+        x: "",
+        instagram: "",
+        note: "",
+        wiki: ""
+      },
+      momo: {
+        web: "",
+        youtube: "https://www.youtube.com/playlist?list=PL99b_15WGlJQXnA516guQx9VnMAsjcX2n",
+        spotify: "https://open.spotify.com/artist/5KjgTjvtmsbHTBVvYdFvsB",
+        x: "https://x.com/momo_nekoinu",
+        instagram: "",
+        note: "",
+        wiki: ""
+      },
+      sayaka: {
+        web: "https://ameblo.jp/saya7007/",
+        youtube: "https://www.youtube.com/@sayaka39814",
+        spotify: "https://open.spotify.com/artist/6HHUdxLx705Oks5BDNczuR",
+        x: "https://x.com/sayaka_0512",
+        instagram: "https://www.instagram.com/sayaka_512",
+        note: "https://note.com/sayacans",
+        wiki: ""
+      },
+      watanabe: {
+        web: "https://ameblo.jp/wasshuu1101/",
+        youtube: "https://www.youtube.com/@wasshu1101",
+        spotify: "https://open.spotify.com/artist/7kggQcJdpqKlLRSekys96q",
+        x: "https://x.com/wasshuu_1101",
+        instagram: "https://www.instagram.com/wasshustagram",
+        note: "",
+        wiki: ""
+      },
+      monochro: {
+        web: "",
+        youtube: "",
+        spotify: "",
+        x: "https://x.com/monochro_info",
+        instagram: "",
+        note: "",
+        wiki: ""
+      },
+      unit22: {
+        web: "",
+        youtube: "https://www.youtube.com/@22fuufu63",
+        spotify: "",
+        x: "https://x.com/22fuufu",
+        instagram: "https://www.instagram.com/22fuufu",
+        note: "",
+        wiki: ""
+      }
+    };
+
+    const MEMBERS = [
+      {
+        id: "d-ize",
+        name: "d-iZe",
+        reading: "ダイズ",
+        fallback: "di",
+        birth: "1984-11-04",
+        birthText: "1984年11月4日",
+        birthplace: "青森県弘前市（旧岩木町）",
+        activity: "Play You. House〜Goose houseの初代リーダーを務め、2014年に卒業。一度音楽活動から離れた時期を経て復帰し、齊藤ジョニーやKAY-Iをはじめ多彩なコラボや、地元青森でのラジオパーソナリティなど幅広く活動している。",
+        hashtags: ["dizepop", "スナック匿名希望", "青森おじさんぽ", "johnnybeans"],
+        links: LINKS.dize,
+        units: []
+      },
+      {
+        id: "kudo-shuhei",
+        name: "工藤秀平",
+        reading: "クドウ シュウヘイ",
+        fallback: "工藤",
+        birth: "1988-04-04",
+        birthText: "1988年4月4日",
+        birthplace: "神奈川県横浜市",
+        activity: "Goose houseからPlay.Gooseまで一貫してグループを支えてきた存在で、d-iZe卒業後はリーダー（仮）、Play.Gooseではリーダーを務めている。「K.K.」としても並行して活動。Da-iCEの工藤大輝とは「生き別れた兄弟」と言われているが真偽は不明。",
+        hashtags: ["工藤秀平", "910の会", "kudokimu", "K_M_K"],
+        links: LINKS.kudo,
+        units: [
+          { name: "K.K.", links: LINKS.kk }
+        ]
+      },
+      {
+        id: "kimura-masahide",
+        name: "木村正英",
+        reading: "キムラ マサヒデ",
+        fallback: "木村",
+        birth: "1988-06-14",
+        birthText: "1988年6月14日",
+        birthplace: "神奈川県横浜市",
+        activity: "初期メンバーとして参加し、現在は、中学時代に野球部でバッテリーを組んでいた工藤秀平と結成した「K.K.」を軸に、音楽制作やライブを行っている。K.K.のサポートメンバー（ベーシスト）であるミノシマシンゴとのユニット「木村ミノシマ」としても活動。",
+        hashtags: ["masakimu", "kudokimu", "K_M_K"],
+        links: LINKS.kimura,
+        units: [
+          { name: "K.K.", links: LINKS.kk },
+          { name: "木村ミノシマ", links: LINKS.kimuraMinoshima }
+        ]
+      },
+      {
+        id: "saito-johnny",
+        name: "齊藤ジョニー",
+        reading: "サイトウ ジョニー",
+        fallback: "齊藤",
+        birth: "1987-10-27",
+        birthText: "1987年10月27日",
+        birthplace: "新潟県上越市",
+        activity: "初期メンバーとして参加し、一度卒業・復帰を経験。2018年以降は、解散まで唯一Goose houseに残った。ブルーグラスをルーツとする確かなギター技術で、長渕剛や森山直太朗のサポートとしても活躍するほか、竹渕慶との「Back to the Holiday」としても活動。",
+        hashtags: ["johnny3110", "sj後援会", "backtotheholiday", "johnnybeans"],
+        links: LINKS.saito,
+        units: [
+          { name: "よこスクロールズ", links: LINKS.yokoScrolls },
+          { name: "Back to the Holiday", links: LINKS.backToTheHoliday }
+        ]
+      },
+      {
+        id: "takebuchi-kei",
+        name: "竹渕慶",
+        reading: "タケブチ ケイ",
+        fallback: "竹渕",
+        birth: "1991-07-11",
+        birthText: "1991年7月11日",
+        birthplace: "東京都",
+        activity: "初期メンバーとして参加し、幼少期をLAで過ごすなどの経験を生かした英語詞の表現力と力強い歌声で、数々の楽曲を盛り上げた。卒業後はソロアーティストとして活動を続け、齊藤ジョニーとの「Back to the Holiday」でもステージに立っている。",
+        hashtags: ["keitake", "backtotheholiday"],
+        links: LINKS.takebuchi,
+        units: [
+          { name: "tetra+", links: LINKS.tetraPlus },
+          { name: "Back to the Holiday", links: LINKS.backToTheHoliday }
+        ]
+      },
+      {
+        id: "kanda-rioka",
+        name: "神田莉緒香",
+        reading: "カンダ リオカ",
+        fallback: "神田",
+        birth: "1992-03-26",
+        birthText: "1992年3月26日",
+        birthplace: "千葉県浦安市",
+        activity: "初期メンバーとして参加し、主にピアノ・ボーカルを担当。卒業後は全国47都道府県ツアーなどを開催し、ニッポン放送で冠ラジオ番組のパーソナリティを務めるほか、劇団5454の舞台やボートレース関連の配信番組への出演など活躍の場を広げている。",
+        hashtags: ["kandari", "KANDAFULRADIO"],
+        links: LINKS.kanda,
+        units: []
+      },
+      {
+        id: "sekitori-hana",
+        name: "関取花",
+        reading: "セキトリ ハナ",
+        fallback: "関取",
+        birth: "1990-12-18",
+        birthText: "1990年12月18日",
+        birthplace: "神奈川県横浜市",
+        activity: "Play You. House 1期メンバーとして参加し、温かみのある歌声で数々の楽曲に深みを与えた。卒業後はソロでのライブや作品制作を軸に、NHK『みんなのうた』やCM・映画への楽曲提供、ラジオ番組出演、コラム連載・書籍化など多方面で活動している。",
+        hashtags: ["関取花"],
+        links: LINKS.sekitori,
+        units: []
+      },
+      {
+        id: "takezawa-migiwa",
+        name: "竹澤汀",
+        reading: "タケザワ ミギワ",
+        fallback: "竹澤",
+        birth: "1991-06-19",
+        birthText: "1991年6月19日",
+        birthplace: "神奈川県横浜市",
+        activity: "Play You. House 2期から2017年まで在籍し、透明感のある歌声に加えギターやパーカッションなどでグループのサウンドを支えた。卒業後は朗読などを交えた創作活動を続けるほか、m.s.t.とのユニット「Cinématographe」で活動し、2026年にはPlay.Gooseへ合流した。",
+        hashtags: ["mgwtkzw", "cinemato"],
+        links: LINKS.takezawa,
+        units: [
+          { name: "Cinématographe", links: LINKS.cinematographe }
+        ]
+      },
+      {
+        id: "nakamura-chihiro",
+        name: "中村千尋",
+        reading: "ナカムラ チヒロ",
+        fallback: "中村",
+        birth: "1988-06-15",
+        birthText: "1988年6月15日",
+        birthplace: "熊本県八代市",
+        activity: "Play You. House 2期メンバーとして参加し、懐メロを多く歌ったことから「懐メロ担当」とも呼ばれていた。ソロ以外では「たらりらん」や「ひごさつま」としても活動。無敵の合コンテクニックを歌にした「カサネテク」の“さしすせそ”は今なお親しまれている。",
+        hashtags: ["中村千尋", "まにあっくちひらー", "ひごさつま"],
+        links: LINKS.nakamura,
+        units: [
+          { name: "たらりらん", links: LINKS.tarariran },
+          { name: "ひごさつま", links: LINKS.higosatsuma }
+        ]
+      },
+      {
+        id: "manami",
+        name: "マナミ",
+        reading: "マナミ",
+        fallback: "マナ",
+        birth: "1984-11-13",
+        birthText: "1984年11月13日",
+        birthplace: "千葉県千葉市",
+        activity: "3期メンバーとしてGoose houseに加入し、身長148cmと小柄ながら、力強い歌声やギター演奏でライブを盛り上げている。Play.Gooseやソロのほか、モモコグミカンパニーとの音楽プロジェクト「（momo）」でも活動。自身の手編みニットブランドは「escapism club」。",
+        hashtags: ["mana148", "MNMapartment", "escapismclub", "K_M_K", "momo_nekoinu"],
+        links: LINKS.manami,
+        units: [
+          { name: "ANNY PUMP", links: LINKS.annyPump },
+          { name: "THE KERTI OKKAR", links: LINKS.theKertiOkkar },
+          { name: "（momo）", links: LINKS.momo }
+        ]
+      },
+      {
+        id: "sayaka",
+        name: "沙夜香",
+        reading: "サヤカ",
+        fallback: "沙夜",
+        birth: "1986-05-12",
+        birthText: "1986年5月12日",
+        birthplace: "群馬県高崎市",
+        activity: "3期メンバーとしてGoose houseに加入し、ピアノの弾き語りと落ち着いた歌声で楽曲を彩っている。韓国を中心に活動する高田健太（KENTA SANGGYUN）とのユニット「サヤカトケンタ」などでも活動したが、現在は妊活のため長期休暇中。",
+        hashtags: ["sayacan"],
+        links: LINKS.sayaka,
+        units: []
+      },
+      {
+        id: "watanabe-shuhei",
+        name: "ワタナベシュウヘイ",
+        reading: "ワタナベ シュウヘイ",
+        fallback: "渡辺",
+        birth: "1988-11-01",
+        birthText: "1988年11月1日",
+        birthplace: "大分県日田市",
+        activity: "4期メンバーとしてGoose houseに加入し、パワフルな歌声とギター演奏で存在感を発揮。YouTube企画「wasshuout」では肉体改造も実施。竹森マサユキとの47都道府県2マンツアーを開催し、そこで出会ったヒトリルームらとも交流やライブ開催を続けている。",
+        hashtags: ["ワタナベシュウヘイ", "カロリーメイツ", "22fuufu"],
+        links: LINKS.watanabe,
+        units: [
+          { name: "モノクロカラー", links: LINKS.monochro },
+          { name: "22", links: LINKS.unit22 }
+        ]
+      }
+    ];
+
+    function calcAge(birthStr) {
+      const [y, m, d] = birthStr.split('-').map(Number);
+      const today = new Date();
+      let age = today.getFullYear() - y;
+      const monthDiff = today.getMonth() + 1 - m;
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) {
+        age -= 1;
+      }
+      return age;
+    }
+
+    function renderHashtags(hashtags) {
+      if (!Array.isArray(hashtags) || hashtags.length === 0) return '';
+      return `<div class="hashtag-list">${hashtags.map((tag) => {
+        const cleanTag = String(tag).replace(/^#+/, '');
+        const url = `https://x.com/search?q=${encodeURIComponent('#' + cleanTag)}`;
+        return `<a class="hashtag-link" href="${url}" target="_blank" rel="noopener">#${cleanTag}</a>`;
+      }).join('')}</div>`;
+    }
+
+    function renderLinkIcon(url, iconId, label) {
+      if (url) {
+        return `<a class="icon-link" href="${url}" target="_blank" rel="noopener" title="${label}" aria-label="${label}"><svg><use href="#${iconId}"/></svg></a>`;
+      }
+      return `<span class="icon-link disabled" title="${label}（未設定）" aria-disabled="true"><svg><use href="#${iconId}"/></svg></span>`;
+    }
+
+    function renderLinksRow(links, ariaLabel) {
+      return `
+        <div class="member-links" aria-label="${ariaLabel}">
+          ${renderLinkIcon(links.web, 'icon-web', '公式サイト')}
+          ${renderLinkIcon(links.youtube, 'icon-youtube', 'YouTube')}
+          ${renderLinkIcon(links.spotify, 'icon-spotify', 'Spotify')}
+          ${renderLinkIcon(links.x, 'icon-x', 'X')}
+          ${renderLinkIcon(links.instagram, 'icon-instagram', 'Instagram')}
+          ${renderLinkIcon(links.note, 'icon-note', 'note')}
+          ${renderLinkIcon(links.wiki, 'icon-wiki', 'Wikipedia')}
+        </div>
+      `;
+    }
+
+    function renderMembers() {
+      const list = document.getElementById('memberList');
+      list.innerHTML = MEMBERS.map((m) => {
+        const age = calcAge(m.birth);
+        const hasUnits = Array.isArray(m.units) && m.units.length > 0;
+        const unitsSectionHtml = hasUnits
+          ? `<div class="unit-section">
+              ${m.units.map((u) => `
+                <div class="link-group">
+                  <div class="unit-title"><span>${u.name}</span></div>
+                  ${renderLinksRow(u.links, `${u.name} 関連リンク`)}
+                </div>
+              `).join('')}
+            </div>`
+          : '';
+
+        return `
+          <article class="member-row">
+            <div class="avatar-box" id="avatar-${m.id}">
+              <img src="avatars/${m.id}.jpg" alt="${m.name}のイラスト" onload="this.parentElement.classList.remove('no-img')" onerror="this.parentElement.classList.add('no-img')">
+              <span class="avatar-fallback">${m.fallback}</span>
+            </div>
+            <div class="member-body">
+              <div class="member-name-wrap">
+                <h2>${m.name}</h2>
+              </div>
+              <div class="member-meta">
+                <div class="meta-row"><span class="meta-label">読み</span><span class="meta-value">${m.reading}</span></div>
+                <div class="meta-row"><span class="meta-label">生年月日</span><span class="meta-value">${m.birthText}（${age}歳）</span></div>
+                <div class="meta-row"><span class="meta-label">出身地</span><span class="meta-value">${m.birthplace}</span></div>
+                <div class="meta-row"><span class="meta-label">活動</span><span class="meta-value">${m.activity}</span></div>
+                <div class="meta-row"><span class="meta-label">ハッシュタグ</span>${renderHashtags(m.hashtags)}</div>
+              </div>
+              <div class="link-section">
+                ${renderLinksRow(m.links, `${m.name} 関連リンク`)}
+                ${unitsSectionHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    renderMembers();
+  </script>
+</body>
+</html>
