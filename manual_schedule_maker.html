@@ -11,8 +11,8 @@
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .full { grid-column: 1 / -1; }
     label { display: block; font-size: 0.85em; font-weight: bold; margin-bottom: 4px; color: #444; }
-    input, textarea { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95em; box-sizing: border-box; font-family: inherit; background: #fff; }
-    input:focus, textarea:focus { outline: none; border-color: #e67e22; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95em; box-sizing: border-box; font-family: inherit; background: #fff; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #e67e22; }
     textarea { min-height: 160px; font-family: ui-monospace, monospace; font-size: 0.88em; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
     button { padding: 9px 14px; border: 1px solid #e67e22; background: #e67e22; color: #fff; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.92em; }
@@ -43,24 +43,24 @@
       </div>
       <div>
         <label for="fArtist">アーティスト</label>
-        <input type="text" id="fArtist" list="artistList" placeholder="例: Play.Goose" required>
-        <datalist id="artistList">
-          <option value="Play.Goose">
-          <option value="K.K.">
-          <option value="Back to the Holiday">
-          <option value="工藤秀平">
-          <option value="木村正英">
-          <option value="齊藤ジョニー">
-          <option value="竹渕慶">
-          <option value="マナミ">
-          <option value="竹澤汀">
-          <option value="ワタナベシュウヘイ">
-          <option value="沙夜香">
-          <option value="d-iZe">
-          <option value="神田莉緒香">
-          <option value="関取花">
-          <option value="中村千尋">
-        </datalist>
+        <select id="fArtist" required>
+          <option value="" disabled selected>選択してください</option>
+          <option value="Play.Goose">Play.Goose</option>
+          <option value="K.K.">K.K.</option>
+          <option value="Back to the Holiday">Back to the Holiday</option>
+          <option value="工藤秀平">工藤秀平</option>
+          <option value="木村正英">木村正英</option>
+          <option value="齊藤ジョニー">齊藤ジョニー</option>
+          <option value="竹渕慶">竹渕慶</option>
+          <option value="マナミ">マナミ</option>
+          <option value="竹澤汀">竹澤汀</option>
+          <option value="ワタナベシュウヘイ">ワタナベシュウヘイ</option>
+          <option value="沙夜香">沙夜香</option>
+          <option value="d-iZe">d-iZe</option>
+          <option value="神田莉緒香">神田莉緒香</option>
+          <option value="関取花">関取花</option>
+          <option value="中村千尋">中村千尋</option>
+        </select>
       </div>
       <div>
         <label for="fPlace">場所</label>
