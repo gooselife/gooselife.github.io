@@ -82,16 +82,22 @@
       align-self: flex-start;
       background: #e67e22;
       color: #fff;
-      border: none;
+      border: 1px solid #e67e22;
       border-radius: 6px;
-      padding: 11px 24px;
-      font-size: 0.95em;
+      padding: 10px 18px;
+      font-size: 0.92em;
       font-weight: bold;
       cursor: pointer;
-      transition: opacity 0.2s;
+      transition: background 0.2s, opacity 0.2s;
     }
-    .submit-btn:hover:not(:disabled) { opacity: 0.88; }
-    .submit-btn:disabled { opacity: 0.6; cursor: default; }
+    .submit-btn:hover:not(:disabled) {
+      background: #cf6d17;
+    }
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+      pointer-events: none;
+    }
 
     .form-status {
       margin: 10px 0 0 0;
@@ -231,12 +237,12 @@
         <div class="form-group">
           <textarea id="contactMessage" name="message" placeholder="ご意見・ご要望・掲載内容のご指摘などをご記入ください。" required></textarea>
         </div>
-        <button type="submit" class="submit-btn" id="contactSubmitBtn">送信する</button>
+        <button type="submit" class="submit-btn" id="contactSubmitBtn" disabled aria-disabled="true">送信する</button>
       </form>
       <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
       <p class="contact-note">
         ※匿名で送信できますが、返信が必要な場合は、本文内にお名前（ニックネーム可）、連絡先（メールアドレスやXのID等）をご記入ください。<br>
-        　万が一返信がない場合は、恐れ入りますがXのDM（@GooseLife83）からご連絡ください。
+         万が一返信がない場合は、恐れ入りますがXのDM（@GooseLife83）からご連絡ください。
       </p>
 
       <div class="x-contact-box">
@@ -286,12 +292,22 @@
       formStatus.textContent = text;
     }
 
+    function updateSubmitBtnState() {
+      const hasMessage = contactMessage.value.trim().length > 0;
+      contactSubmitBtn.disabled = !hasMessage;
+      contactSubmitBtn.setAttribute('aria-disabled', String(!hasMessage));
+    }
+
+    contactMessage.addEventListener('input', updateSubmitBtnState);
+    updateSubmitBtnState();
+
     contactForm.addEventListener('submit', async function (e) {
       e.preventDefault();
       const message = contactMessage.value.trim();
       if (!message) {
         setFormStatus('error', 'お問い合わせ内容を入力してください。');
         contactMessage.focus();
+        updateSubmitBtnState();
         return;
       }
 
@@ -301,6 +317,7 @@
       }
 
       contactSubmitBtn.disabled = true;
+      contactSubmitBtn.setAttribute('aria-disabled', 'true');
       contactSubmitBtn.textContent = '送信中...';
       setFormStatus('', '');
 
@@ -322,8 +339,8 @@
       } catch (err) {
         setFormStatus('error', '送信に失敗しました。時間をおいて再度お試しいただくか、XのDMからご連絡ください。');
       } finally {
-        contactSubmitBtn.disabled = false;
         contactSubmitBtn.textContent = '送信する';
+        updateSubmitBtnState();
       }
     });
   </script>
