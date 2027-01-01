@@ -419,6 +419,7 @@
     })();
 
     const DATA_URL = "https://raw.githubusercontent.com/gooselife/goose/main/schedules.json";
+    const MANUAL_URL = "https://raw.githubusercontent.com/gooselife/goose/main/schedules_manual.json";
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -449,12 +450,37 @@
       const list = document.getElementById('scheduleList');
       const updatedEl = document.getElementById('updatedAt');
       try {
-        const res = await fetch(DATA_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error('Failed to fetch schedules');
-        const data = await res.json();
-        const rawItems = Array.isArray(data && data.items) ? data.items : [];
-        const items = rawItems
+        const [autoRes, manualRes] = await Promise.all([
+          fetch(DATA_URL, { cache: 'no-store' }),
+          fetch(MANUAL_URL, { cache: 'no-store' }).catch(() => null)
+        ]);
+        if (!autoRes.ok) throw new Error('Failed to fetch schedules');
+
+        const data = await autoRes.json();
+        const autoItems = Array.isArray(data && data.items) ? data.items : [];
+
+        let manualItems = [];
+        if (manualRes && manualRes.ok) {
+          const manualData = await manualRes.json();
+          if (Array.isArray(manualData && manualData.items)) {
+            manualItems = manualData.items;
+          }
+        }
+
+        const seen = new Set();
+        const items = [...autoItems, ...manualItems]
           .filter(item => item && typeof item === 'object')
+          .filter(item => {
+            const key = [
+              String(item.date ?? '').trim(),
+              String(item.artist ?? '').trim(),
+              String(item.place ?? '').trim(),
+              String(item.title ?? '').trim()
+            ].join('|');
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          })
           .sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')));
 
         if (items.length === 0) {
