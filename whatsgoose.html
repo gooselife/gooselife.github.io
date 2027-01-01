@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>What's Goose - Goose Life</title>
   <style>
+    html { scroll-behavior: smooth; }
     body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #f9f9f9; color: #333; overflow-x: hidden; }
     header { text-align: center; margin-bottom: 20px; }
     h1 { color: #e67e22; margin: 0 0 6px 0; font-size: 2em; letter-spacing: 0.03em; }
@@ -120,10 +121,21 @@
       margin-top: 4px;
     }
     .anniversary-item {
+      display: block;
+      text-decoration: none;
+      color: inherit;
       background: #fff;
       border: 1px solid #eee;
       border-radius: 6px;
       overflow: hidden;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .anniversary-item:hover,
+    .anniversary-item:focus-visible {
+      transform: translateY(-2px);
+      border-color: #e67e22;
+      box-shadow: 0 4px 10px rgba(230, 126, 34, 0.14);
+      outline: none;
     }
     .anniversary-item.is-today {
       border-color: #e67e22;
@@ -161,17 +173,18 @@
       gap: 6px;
       margin: 0;
     }
-    .anniversary-badge {
+	.anniversary-badge {
       display: inline-block;
-      background: #e67e22;
-      color: #fff;
+      background: #fff;
+      color: #e67e22;
+      border: 1px solid #e67e22;
       font-size: 0.88em;
       font-weight: bold;
       padding: 3px 10px;
       border-radius: 999px;
       font-variant-numeric: tabular-nums;
     }
-    .anniversary-next {
+	.anniversary-next {
       font-size: 0.82em;
       color: #666;
       font-variant-numeric: tabular-nums;
@@ -184,6 +197,7 @@
 
     /* グループ紹介カード */
     .group-card {
+      scroll-margin-top: 16px;
       background: #fff;
       padding: 20px;
       border-radius: 8px;
@@ -452,7 +466,7 @@
     <div class="group-header">
       <h2>History</h2>
     </div>
-    <p class="history-lead">2010年からのメンバー編成の変化と、主なリリース作品をまとめた年表です。12名のメンバーが3つのグループでの加入・卒業を重ねながら歩んできた流れを表しています。</p>
+    <p class="history-lead">2010年からのメンバー編成の変化と、主なリリース作品をまとめた年表です。12名のメンバーが3つのグループでの加入・卒業を重ねながら歩んできた歴史を表しています。</p>
     <img id="historyImage" src="groups.jpg" alt="Play You. House / Goose house / Play.Goose 変遷図" title="クリックで拡大表示">
   </section>
 
@@ -465,7 +479,7 @@
   </section>
 
   <!-- Play You. House -->
-  <section class="group-card">
+  <section class="group-card" id="group-play-you-house">
     <div class="group-header">
       <h2>Play You. House</h2>
       <div class="group-links" aria-label="Play You. House 関連リンク">
@@ -500,7 +514,7 @@
   </section>
 
   <!-- Goose house -->
-  <section class="group-card">
+  <section class="group-card" id="group-goose-house">
     <div class="group-header">
       <h2>Goose house</h2>
       <div class="group-links" aria-label="Goose house 関連リンク">
@@ -1346,7 +1360,7 @@
   </section>
 
   <!-- Play.Goose -->
-  <section class="group-card">
+  <section class="group-card" id="group-play-goose">
     <div class="group-header">
       <h2>Play.Goose</h2>
       <div class="group-links" aria-label="Play.Goose 関連リンク">
@@ -1555,9 +1569,9 @@
       if (!container) return;
 
       const items = [
-        { name: 'Play You. House', year: 2010, month: 6, day: 19 },
-        { name: 'Goose house', year: 2011, month: 5, day: 7 },
-        { name: 'Play.Goose', year: 2018, month: 11, day: 26 }
+        { name: 'Play You. House', year: 2010, month: 6, day: 19, targetId: 'group-play-you-house' },
+        { name: 'Goose house', year: 2011, month: 5, day: 7, targetId: 'group-goose-house' },
+        { name: 'Play.Goose', year: 2018, month: 11, day: 26, targetId: 'group-play-goose' }
       ];
 
       const now = new Date();
@@ -1583,7 +1597,7 @@
           : `${nextYears}周年まであと ${daysLeft}日`;
 
         return `
-          <div class="anniversary-item${isToday ? ' is-today' : ''}">
+          <a class="anniversary-item${isToday ? ' is-today' : ''}" href="#${item.targetId}">
             <div class="anniversary-header">
               <div class="anniversary-group">${item.name}</div>
             </div>
@@ -1595,7 +1609,7 @@
                 <span class="anniversary-next">${nextText}</span>
               </p>
             </div>
-          </div>
+          </a>
         `;
       }).join('');
     })();
