@@ -526,9 +526,9 @@ nav a:hover, nav a.active { background: #e67e22; }
           <span class="sub-title">ジャンル</span>
           <div class="option-checks" id="typeChecks"></div>
         </div>
-        <div class="detail-sub-group">
-          <span class="sub-title">グループ</span>
-          <div class="option-checks" id="groupChecks"></div>
+		<div class="detail-sub-group">
+          <span class="sub-title">チャンネル</span>
+          <div class="option-checks" id="channelChecks"></div>
         </div>
         <div class="detail-sub-group">
           <span class="sub-title">公開</span>
@@ -588,7 +588,7 @@ nav a:hover, nav a.active { background: #e67e22; }
       <div class="pagination-bar" id="paginationTop"></div>
       <div id="songList"></div>
       <div class="pagination-bar" id="paginationBottom"></div>
-      <div class="list-note">・曲名タップで出演メンバー・ジャンル・グループ・公開・長さ・人数・サムネイルの表示切替</div>
+      <div class="list-note">・曲名タップで出演メンバー・ジャンル・チャンネル・公開・長さ・人数・サムネイルの表示切替</div>
     </div>
 
     <!-- 連続再生ビュー（検索結果専用） -->
@@ -713,8 +713,8 @@ nav a:hover, nav a.active { background: #e67e22; }
     const keywordInput = document.getElementById('keyword');
     const detailSearchToggle = document.getElementById('detailSearchToggle');
     const detailSearchPanel = document.getElementById('detailSearchPanel');
-    const detailToggleIcon = document.getElementById('detailToggleIcon');
-    const groupChecks = document.getElementById('groupChecks');
+	const detailToggleIcon = document.getElementById('detailToggleIcon');
+    const channelChecks = document.getElementById('channelChecks');
     const yearChecks = document.getElementById('yearChecks');
     const typeChecks = document.getElementById('typeChecks');
     const durationChecks = document.getElementById('durationChecks');
@@ -789,8 +789,9 @@ nav a:hover, nav a.active { background: #e67e22; }
       label.innerHTML = `<input type="checkbox" value="${escapeAttr(m)}"> ${escapeHtml(m)}`;
       memberChecks.appendChild(label);
     });
-    const DEFAULT_SELECTED_TYPES = ['Cover', 'Original（PYH）', 'Original（Gh）', 'Original（PG）'];
-    const DEFAULT_SELECTED_GROUPS = ['PlayYou. House', 'Goose house', 'Play.Goose'];
+	
+	const DEFAULT_SELECTED_TYPES = ['Cover', 'Original'];
+    const DEFAULT_SELECTED_CHANNELS = ['Play You. House', 'Goose house', 'Play.Goose'];
     const DEFAULT_SELECTED_DURATIONS = ['0～2min', '2～10min'];
 
     function applyDefaultFilterSelections() {
@@ -799,9 +800,9 @@ nav a:hover, nav a.active { background: #e67e22; }
         cb.checked = typeSet.has(cb.value);
       });
 
-      const groupSet = new Set(DEFAULT_SELECTED_GROUPS);
-      groupChecks.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-        cb.checked = groupSet.has(cb.value);
+      const channelSet = new Set(DEFAULT_SELECTED_CHANNELS);
+      channelChecks.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.checked = channelSet.has(cb.value);
       });
 
       const durSet = new Set(DEFAULT_SELECTED_DURATIONS);
@@ -824,14 +825,15 @@ nav a:hover, nav a.active { background: #e67e22; }
       const includeRadio = memberModeRadios.querySelector('input[name="memberMatchMode"][value="include"]');
       if (includeRadio) includeRadio.checked = true;
 
-      [
+	  [
         memberChecks,
         typeChecks,
-        groupChecks,
+        channelChecks,
         yearChecks,
         durationChecks,
         memberCountChecks
       ].forEach(container => {
+
         if (!container) return;
         container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
           cb.checked = false;
@@ -860,7 +862,7 @@ nav a:hover, nav a.active { background: #e67e22; }
           memberMatchMode: checkedRadio ? checkedRadio.value : 'include',
           members: [...memberChecks.querySelectorAll('input:checked')].map(cb => cb.value),
           detailOpen: detailSearchPanel.style.display !== 'none',
-          groups: [...groupChecks.querySelectorAll('input:checked')].map(cb => cb.value),
+          channels: [...channelChecks.querySelectorAll('input:checked')].map(cb => cb.value),
           years: [...yearChecks.querySelectorAll('input:checked')].map(cb => cb.value),
           types: [...typeChecks.querySelectorAll('input:checked')].map(cb => cb.value),
           durations: [...durationChecks.querySelectorAll('input:checked')].map(cb => cb.value),
@@ -902,17 +904,19 @@ nav a:hover, nav a.active { background: #e67e22; }
             cb.checked = memberSet.has(cb.value);
           });
         }
-        if (Array.isArray(parsed.groups)) {
-          const groupSet = new Set(parsed.groups.map(String));
-          groupChecks.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-            cb.checked = groupSet.has(cb.value);
+
+		if (Array.isArray(parsed.channels)) {
+          const channelSet = new Set(parsed.channels.map(String));
+          channelChecks.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.checked = channelSet.has(cb.value);
           });
         } else {
-          const defaultGroupSet = new Set(DEFAULT_SELECTED_GROUPS);
-          groupChecks.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-            cb.checked = defaultGroupSet.has(cb.value);
+          const defaultChannelSet = new Set(DEFAULT_SELECTED_CHANNELS);
+          channelChecks.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.checked = defaultChannelSet.has(cb.value);
           });
         }
+
         if (Array.isArray(parsed.years)) {
           const yearSet = new Set(parsed.years.map(String));
           yearChecks.querySelectorAll('input[type="checkbox"]').forEach(cb => {
@@ -2249,7 +2253,7 @@ function toggleMyListShuffle() {
     function getFilteredSongs() {
       const songsData = window.songsData || [];
       const kw = keywordInput.value.toLowerCase();
-      const selectedGroups = [...groupChecks.querySelectorAll('input:checked')].map(cb => cb.value);
+      const selectedChannels = [...channelChecks.querySelectorAll('input:checked')].map(cb => cb.value);
       const selectedYears = [...yearChecks.querySelectorAll('input:checked')].map(cb => cb.value);
       const selectedTypes = [...typeChecks.querySelectorAll('input:checked')].map(cb => cb.value);
       const selectedDurations = [...durationChecks.querySelectorAll('input:checked')].map(cb => cb.value);
@@ -2263,13 +2267,13 @@ function toggleMyListShuffle() {
         .filter(({ song }) => {
           const title = String(song.title || '');
           const artist = String(song.artist || '');
-          const songGroup = String(song.group || '').trim();
+          const songChannel = String(song.channel || '').trim();
           const songType = String(song.type || '').trim();
           const songYear = getSongPublishedYear(song);
           const songDurationCat = getDurationCategory(song);
           const songMemberCount = getSongMemberCount(song);
           const matchKw = title.toLowerCase().includes(kw) || artist.toLowerCase().includes(kw);
-          const matchGroup = selectedGroups.length === 0 || selectedGroups.includes(songGroup);
+          const matchChannel = selectedChannels.length === 0 || selectedChannels.includes(songChannel);
           const matchYear = selectedYears.length === 0 || (songYear !== null && selectedYears.includes(String(songYear)));
           const matchType = selectedTypes.length === 0 || selectedTypes.includes(songType);
           const matchDuration = selectedDurations.length === 0 || (songDurationCat !== null && selectedDurations.includes(songDurationCat));
@@ -2310,7 +2314,7 @@ function toggleMyListShuffle() {
             }
           }
 
-		  return matchKw && matchGroup && matchYear && matchType && matchDuration && matchMemberCount && matchMembers; 
+          return matchKw && matchChannel && matchYear && matchType && matchDuration && matchMemberCount && matchMembers;
         });
 
       indexed.sort((a, b) => {
@@ -2435,8 +2439,8 @@ function toggleMyListShuffle() {
       renderPagination(totalPages);
       songList.innerHTML = pageSongs.map(s => {
         const membersText = formatMembers(s);
-        const typeText = s.type || '未登録';
-        const groupText = s.group || '未登録';
+		const typeText = s.type || '未登録';
+        const channelText = s.channel || '未登録';
         const publishedText = formatPublishedDate(s);
         const durationText = formatDuration(s);
         const memberCountText = formatMemberCount(s);
@@ -2460,7 +2464,7 @@ function toggleMyListShuffle() {
           <div class="song-detail-panel">
             <div class="detail-meta-text">出演メンバー：${escapeHtml(membersText)}</div>
             <div class="detail-meta-text">ジャンル：${escapeHtml(typeText)}</div>
-            <div class="detail-meta-text">グループ：${escapeHtml(groupText)}</div>
+            <div class="detail-meta-text">チャンネル：${escapeHtml(channelText)}</div>
             <div class="detail-meta-text">公開：${escapeHtml(publishedText)}</div>
             <div class="detail-meta-text">長さ：${escapeHtml(durationText)}</div>
             <div class="detail-meta-text">人数：${escapeHtml(memberCountText)}</div>
@@ -2487,7 +2491,7 @@ function toggleMyListShuffle() {
         return `
         <div class="song-card">
           <div class="song-header">
-            <span class="song-title" title="タップで出演メンバー・ジャンル・グループ・公開・長さ・人数・サムネイルの表示切替">${safeTitleHtml}</span>
+            <span class="song-title" title="タップで出演メンバー・ジャンル・チャンネル・公開・長さ・人数・サムネイルの表示切替">${safeTitleHtml}</span>
           </div>
           <div class="artist-meta">${safeArtistHtml}</div>
           ${detailPanel}
@@ -3009,42 +3013,20 @@ function toggleMyListShuffle() {
       saveFilterState();
       render();
     }
-	
+
     const TYPE_PRIORITY_ORDER = [
       'Cover',
-      'Original（PYH）',
-      'Original（Gh）',
-      'Original（PG）',
-      'Original（d-iZe）',
-      'Original（工藤秀平）',
-      'Original（木村正英）',
-      'Original（齊藤ジョニー）',
-      'Original（竹渕慶）',
-      'Original（神田莉緒香）',
-      'Original（関取花）',
-      'Original（竹澤汀）',
-      'Original（中村千尋）',
-      'Original（マナミ）',
-      'Original（沙夜香）',
-      'Original（ワタナベシュウヘイ）'
+      'Original'
     ];
 
     const EXCLUDED_TYPE_LABELS = new Set([
-      'カバー',
-      'オリジナル（Gh）',
-      'オリジナル（メンバー）',
-      'オリジナル（ゲスト）'
+      'カバー'
     ]);
 
-    const GROUP_PRIORITY_ORDER = [
-      'PlayYou. House',
+    const CHANNEL_PRIORITY_ORDER = [
+      'Play You. House',
       'Goose house',
       'Play.Goose'
-    ];
-
-    const GROUP_TAIL_ORDER = [
-      'Solo',
-      'Collaboration'
     ];
 
     function isAsciiOnly(str) {
@@ -3095,29 +3077,19 @@ function toggleMyListShuffle() {
       });
     }
 
-    function sortSongGroups(groups) {
+    function sortSongChannels(channels) {
       const headMap = new Map();
-      GROUP_PRIORITY_ORDER.forEach((label, idx) => {
+      CHANNEL_PRIORITY_ORDER.forEach((label, idx) => {
         headMap.set(label, idx);
       });
-      const tailMap = new Map();
-      GROUP_TAIL_ORDER.forEach((label, idx) => {
-        tailMap.set(label, idx);
-      });
 
-      return [...groups].sort((a, b) => {
+      return [...channels].sort((a, b) => {
         const aHead = headMap.has(a);
         const bHead = headMap.has(b);
-        const aTail = tailMap.has(a);
-        const bTail = tailMap.has(b);
 
         if (aHead && bHead) return headMap.get(a) - headMap.get(b);
         if (aHead && !bHead) return -1;
         if (!aHead && bHead) return 1;
-
-        if (aTail && bTail) return tailMap.get(a) - tailMap.get(b);
-        if (aTail && !bTail) return 1;
-        if (!aTail && bTail) return -1;
 
         return compareAlphaThenKana(a, b);
       });
@@ -3133,13 +3105,13 @@ function toggleMyListShuffle() {
         typeChecks.appendChild(label);
       });
 
-      const rawGroups = [...new Set(songsData.map(s => String(s.group || '').trim()).filter(Boolean))];
-      const orderedGroups = sortSongGroups(rawGroups);
-      groupChecks.innerHTML = '';
-      orderedGroups.forEach(g => {
+      const rawChannels = [...new Set(songsData.map(s => String(s.channel || '').trim()).filter(Boolean))];
+      const orderedChannels = sortSongChannels(rawChannels);
+      channelChecks.innerHTML = '';
+      orderedChannels.forEach(c => {
         const label = document.createElement('label');
-        label.innerHTML = `<input type="checkbox" value="${escapeAttr(g)}"> ${escapeHtml(g)}`;
-        groupChecks.appendChild(label);
+        label.innerHTML = `<input type="checkbox" value="${escapeAttr(c)}"> ${escapeHtml(c)}`;
+        channelChecks.appendChild(label);
       });
 
       const years = [...new Set(songsData.map(getSongPublishedYear).filter(Boolean))].sort((a, b) => b - a);
@@ -3214,7 +3186,8 @@ function toggleMyListShuffle() {
       updateKeywordInputBorder();
       handleFilterChange();
     });
-    groupChecks.addEventListener('change', handleFilterChange);
+
+    channelChecks.addEventListener('change', handleFilterChange);
     yearChecks.addEventListener('change', handleFilterChange);
     typeChecks.addEventListener('change', handleFilterChange);
     durationChecks.addEventListener('change', handleFilterChange);
