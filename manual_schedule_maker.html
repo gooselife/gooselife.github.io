@@ -31,6 +31,15 @@
     .x-import-msg { font-size: 0.82em; margin-top: 6px; min-height: 1.1em; color: #555; }
     .x-import-msg.err { color: #c0392b; }
     .x-import-msg.ok { color: #1e8449; font-weight: bold; }
+    .batch-box { display: none; background: #fffaf3; border: 1px solid #e67e22; border-radius: 6px; padding: 12px; margin-bottom: 14px; }
+    .batch-box.show { display: block; }
+    .batch-title { font-size: 0.9em; font-weight: bold; color: #e67e22; margin-bottom: 8px; }
+    .batch-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .batch-item { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #fff; border: 1px solid #eee; border-radius: 6px; padding: 8px 10px; font-size: 0.85em; }
+    .batch-item input[type="checkbox"] { width: auto; flex-shrink: 0; }
+    .batch-item input[type="date"] { width: 145px; min-height: 34px; padding: 4px 6px; font-size: 0.85em; }
+    .batch-item input.b-place { width: 120px; padding: 5px 8px; font-size: 0.85em; }
+    .batch-item input.b-title { flex: 1; min-width: 180px; padding: 5px 8px; font-size: 0.85em; }
     .edit-banner { display: none; background: #fff3cd; border: 1px solid #ffe69c; color: #664d03; padding: 8px 12px; border-radius: 6px; font-size: 0.88em; font-weight: bold; margin-bottom: 12px; }
     .edit-banner.show { display: block; }
     button { padding: 9px 14px; border: 1px solid #e67e22; background: #e67e22; color: #fff; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.92em; }
@@ -66,15 +75,24 @@
     <div class="edit-banner" id="editBanner">編集モード中：内容を変更して「修正を保存して送信」を押してください。</div>
 
     <div class="x-import-box">
-      <label for="xUrlInput">XのURLから自動入力</label>
+      <label for="xUrlInput">XのURLから自動入力（複数日程のツアーにも対応）</label>
       <div class="x-import-row">
         <div class="field-row" style="flex:1; min-width:0;">
-          <input type="url" id="xUrlInput" placeholder="https://x.com/kudokimu/status/...">
+          <input type="url" id="xUrlInput" placeholder="https://x.com/migiwaaaaaaaaaa/status/...">
           <button type="button" class="clear-one" data-clear="xUrlInput">クリア</button>
         </div>
         <button type="button" class="sub" id="xAutoFillBtn">XのURLから自動入力</button>
       </div>
       <div class="x-import-msg" id="xImportMsg"></div>
+    </div>
+
+    <div class="batch-box" id="batchBox">
+      <div class="batch-title" id="batchTitle">複数日程を検出しました</div>
+      <ul class="batch-list" id="batchList"></ul>
+      <div class="row">
+        <button type="button" id="batchAddBtn">選択した予定をまとめて追加・送信</button>
+        <button type="button" class="sub" id="batchCancelBtn">候補を閉じる</button>
+      </div>
     </div>
 
     <div class="grid">
@@ -199,6 +217,11 @@
     const xUrlInput = document.getElementById('xUrlInput');
     const xAutoFillBtn = document.getElementById('xAutoFillBtn');
     const xImportMsg = document.getElementById('xImportMsg');
+    const batchBox = document.getElementById('batchBox');
+    const batchTitle = document.getElementById('batchTitle');
+    const batchList = document.getElementById('batchList');
+    const batchAddBtn = document.getElementById('batchAddBtn');
+    const batchCancelBtn = document.getElementById('batchCancelBtn');
     const fDate = document.getElementById('fDate');
     const fArtist = document.getElementById('fArtist');
     const fPlace = document.getElementById('fPlace');
@@ -211,6 +234,7 @@
 
     let items = [];
     let editingIndex = null;
+    let batchCandidates = [];
 
     function setMsg(text, type = '') {
       formMsg.textContent = text;
@@ -265,21 +289,26 @@
       }
     }
 
+    function inferYearForMonthDay(month, now = new Date()) {
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth() + 1;
+      if (currentMonth >= 11 && month <= 2) {
+        return currentYear + 1;
+      }
+      return currentYear;
+    }
+
     function extractDateFromText(text) {
       const fullMatch = text.match(/(20\d{2})\s*[年\/\-.]\s*(\d{1,2})\s*[月\/\-.]\s*(\d{1,2})\s*日?/);
       if (fullMatch) {
-        const y = fullMatch[1];
-        const m = String(fullMatch[2]).padStart(2, '0');
-        const d = String(fullMatch[3]).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+        return `${fullMatch[1]}-${String(fullMatch[2]).padStart(2, '0')}-${String(fullMatch[3]).padStart(2, '0')}`;
       }
       const shortMatch = text.match(/(?:^|[^\d])(\d{1,2})\s*[月\/]\s*(\d{1,2})\s*日?(?:[^\d]|$)/);
       if (shortMatch) {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(shortMatch[1]).padStart(2, '0');
-        const d = String(shortMatch[2]).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+        const m = Number(shortMatch[1]);
+        const d = Number(shortMatch[2]);
+        const y = inferYearForMonthDay(m);
+        return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
       }
       return '';
     }
@@ -296,6 +325,70 @@
         return '配信';
       }
       return '';
+    }
+
+    function extractTourTitle(lines) {
+      const tourLine = lines.find(l => /(ツアー|TOUR|ワンマン|ライブ|LIVE|フェス|公演)/i.test(l) && !/^\d{1,2}\/\d{1,2}/.test(l));
+      if (tourLine) return tourLine.replace(/^[■◆★☆・\s]+/, '').slice(0, 60);
+      const firstMeaningful = lines.find(l => l && !/^https?:\/\//.test(l) && !/^#/.test(l) && !/^[■◆★☆]+$/.test(l));
+      return (firstMeaningful || '').slice(0, 60);
+    }
+
+    function extractEventUrl(lines, fallbackUrl) {
+      const ticketLine = lines.find(l => /(livepocket|eplus|t\.pia|l-tike|ticket|peatix)/i.test(l));
+      if (ticketLine) {
+        const m = ticketLine.match(/https?:\/\/\S+/i);
+        if (m) return m[0].replace(/[）)、。]+$/, '');
+      }
+      return fallbackUrl;
+    }
+
+    function extractMultiSchedules(text, artist, fallbackUrl) {
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      const title = extractTourTitle(lines);
+      const eventUrl = extractEventUrl(lines, fallbackUrl);
+      const entries = [];
+
+      const lineRegex = /^(?:(\d{4})[年\/\-.])?(\d{1,2})\s*[月\/]\s*(\d{1,2})\s*(?:日)?(?:\s*[（(][月火水木金土日祝][）)])?\s*[:：\-・\s]+(.+)$/;
+      for (const line of lines) {
+        const m = line.match(lineRegex);
+        if (!m) continue;
+        const year = m[1] ? Number(m[1]) : inferYearForMonthDay(Number(m[2]));
+        const month = String(m[2]).padStart(2, '0');
+        const day = String(m[3]).padStart(2, '0');
+        const date = `${year}-${month}-${day}`;
+        let place = m[4].trim();
+        place = place.replace(/[（(][^）)]*[）)]\s*$/, '').split(/[／/｜|]/)[0].trim();
+        if (!place || /^https?:\/\//.test(place)) continue;
+        entries.push({
+          date,
+          artist: artist || '',
+          place: place.slice(0, 40),
+          title,
+          url: eventUrl
+        });
+      }
+
+      return entries;
+    }
+
+    function renderBatchBox(candidates) {
+      batchCandidates = candidates;
+      if (!candidates || candidates.length < 2) {
+        batchBox.classList.remove('show');
+        batchList.innerHTML = '';
+        return;
+      }
+      batchTitle.textContent = `複数日程を ${candidates.length} 件検出しました（確認してまとめて追加できます）`;
+      batchList.innerHTML = candidates.map((c, i) => `
+        <li class="batch-item" data-bidx="${i}">
+          <input type="checkbox" class="b-check" checked>
+          <input type="date" class="b-date" value="${escapeHtml(c.date)}">
+          <input type="text" class="b-place" value="${escapeHtml(c.place)}" placeholder="場所">
+          <input type="text" class="b-title" value="${escapeHtml(c.title)}" placeholder="タイトル">
+        </li>
+      `).join('');
+      batchBox.classList.add('show');
     }
 
     function stripHtmlToText(html) {
@@ -349,19 +442,30 @@
           const data = await res.json();
           const text = stripHtmlToText(data && data.html ? data.html : '');
           if (text) {
-            const guessedDate = extractDateFromText(text);
-            if (guessedDate && !fDate.value) {
-              fDate.value = guessedDate;
-              notes.push(`日付: ${guessedDate}`);
-            }
-            const guessedPlace = extractPlaceFromText(text);
-            if (guessedPlace && !fPlace.value) {
-              fPlace.value = guessedPlace;
-              notes.push(`場所: ${guessedPlace}`);
-            }
-            if (!fTitle.value) {
-              fTitle.value = text.replace(/\s*\n+\s*/g, ' ').slice(0, 60);
-              notes.push('タイトル仮入力');
+            const multi = extractMultiSchedules(text, mappedArtist || fArtist.value, info.cleanUrl);
+            if (multi.length >= 2) {
+              renderBatchBox(multi);
+              notes.push(`複数日程 ${multi.length} 件検出`);
+            } else {
+              renderBatchBox([]);
+              const guessedDate = extractDateFromText(text);
+              if (guessedDate && !fDate.value) {
+                fDate.value = guessedDate;
+                notes.push(`日付: ${guessedDate}`);
+              }
+              const guessedPlace = extractPlaceFromText(text);
+              if (guessedPlace && !fPlace.value) {
+                fPlace.value = guessedPlace;
+                notes.push(`場所: ${guessedPlace}`);
+              }
+              if (!fTitle.value) {
+                fTitle.value = text.replace(/\s*\n+\s*/g, ' ').slice(0, 60);
+                notes.push('タイトル仮入力');
+              }
+              const eventUrl = extractEventUrl(text.split('\n').map(l => l.trim()), info.cleanUrl);
+              if (eventUrl !== info.cleanUrl) {
+                fUrl.value = eventUrl;
+              }
             }
           }
         }
@@ -371,6 +475,59 @@
       }
 
       setXMsg(`入力しました（${notes.join(' / ')}）。内容を確認して送信してください。`, 'ok');
+    });
+
+    batchCancelBtn.addEventListener('click', () => {
+      renderBatchBox([]);
+    });
+
+    batchAddBtn.addEventListener('click', async () => {
+      const artist = fArtist.value.trim();
+      if (!artist) {
+        setMsg('先にアーティストを選択してください。', 'err');
+        return;
+      }
+
+      const rows = Array.from(batchList.querySelectorAll('.batch-item'));
+      const selected = [];
+      for (const row of rows) {
+        const checked = row.querySelector('.b-check').checked;
+        if (!checked) continue;
+        const idx = Number(row.dataset.bidx);
+        const base = batchCandidates[idx] || {};
+        const date = row.querySelector('.b-date').value.trim();
+        const place = row.querySelector('.b-place').value.trim();
+        const title = row.querySelector('.b-title').value.trim();
+        if (!date || !title) continue;
+        selected.push({
+          date,
+          artist,
+          place,
+          title,
+          url: base.url || fUrl.value.trim()
+        });
+      }
+
+      if (selected.length === 0) {
+        setMsg('追加する予定にチェックを入れてください。', 'err');
+        return;
+      }
+
+      batchAddBtn.disabled = true;
+      setMsg(`${selected.length} 件をGitHubへ送信中...`);
+
+      try {
+        const merged = items.concat(selected).sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')));
+        await postToGas({ action: 'replace', items: merged });
+        items = merged;
+        renderList();
+        renderBatchBox([]);
+        setMsg(`${selected.length} 件を追加送信しました。`, 'ok');
+      } catch (err) {
+        setMsg(`一括送信エラー: ${err}`, 'err');
+      } finally {
+        batchAddBtn.disabled = false;
+      }
     });
 
     function buildJson() {
@@ -454,6 +611,7 @@
 
           form.reset();
           xUrlInput.value = '';
+          renderBatchBox([]);
           setXMsg('');
           setMsg('修正を送信しました。数秒後にGitHubへ反映されます。', 'ok');
         } else {
@@ -466,6 +624,7 @@
           fPlace.value = '';
           fTitle.value = '';
           fUrl.value = '';
+          renderBatchBox([]);
           setXMsg('');
           fTitle.focus();
           setMsg('送信しました。数秒後にGitHubへ反映されます。', 'ok');
@@ -481,6 +640,7 @@
       setEditMode(null);
       form.reset();
       xUrlInput.value = '';
+      renderBatchBox([]);
       setMsg('');
       setXMsg('');
     });
@@ -489,6 +649,7 @@
       setEditMode(null);
       form.reset();
       xUrlInput.value = '';
+      renderBatchBox([]);
       setMsg('');
       setXMsg('');
     });
@@ -505,6 +666,7 @@
         fTitle.value = target.title || '';
         fUrl.value = target.url || '';
         xUrlInput.value = '';
+        renderBatchBox([]);
         setXMsg('');
         setMsg('');
         setEditMode(idx);
@@ -574,6 +736,3 @@
   </script>
 </body>
 </html>
-```[cite: 22, 23, 24]
-
-改行も `<br>` 単位で残すようにしたので、`【会場】` が次の行に書かれている投稿でも拾いやすくなっています[cite: 23, 24]。上書きして試してみてください。
