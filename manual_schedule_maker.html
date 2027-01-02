@@ -284,13 +284,29 @@
       return '';
     }
 
+    function extractPlaceFromText(text) {
+      const venueMatch = text.match(/(?:【\s*会場\s*】|\[\s*会場\s*\]|会場\s*[:：]|場所\s*[:：]|＠|@)\s*([^\n【\[]+)/);
+      if (venueMatch) {
+        let candidate = venueMatch[1].trim();
+        candidate = candidate.replace(/[（(][^）)]*[）)]\s*$/, '').trim();
+        candidate = candidate.split(/[／/｜|]/)[0].trim();
+        if (candidate) return candidate.slice(0, 40);
+      }
+      if (/(生配信|配信)/.test(text)) {
+        return '配信';
+      }
+      return '';
+    }
+
     function stripHtmlToText(html) {
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const p = doc.querySelector('blockquote p');
-      return (p ? p.textContent : doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!p) return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+      const clone = p.cloneNode(true);
+      clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+      return (clone.textContent || '').replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').trim();
     }
 
-    // 項目ごとのクリアボタン
     document.querySelectorAll('[data-clear]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = document.getElementById(btn.dataset.clear);
@@ -338,18 +354,18 @@
               fDate.value = guessedDate;
               notes.push(`日付: ${guessedDate}`);
             }
-            if (!fPlace.value && /(生配信|配信)/.test(text)) {
-              fPlace.value = '配信';
-              notes.push('場所: 配信');
+            const guessedPlace = extractPlaceFromText(text);
+            if (guessedPlace && !fPlace.value) {
+              fPlace.value = guessedPlace;
+              notes.push(`場所: ${guessedPlace}`);
             }
             if (!fTitle.value) {
-              fTitle.value = text.slice(0, 60);
+              fTitle.value = text.replace(/\s*\n+\s*/g, ' ').slice(0, 60);
               notes.push('タイトル仮入力');
             }
           }
         }
       } catch (_) {
-        // oEmbed取得不可でもURLとアーティストの反映は維持する
       } finally {
         xAutoFillBtn.disabled = false;
       }
@@ -558,3 +574,6 @@
   </script>
 </body>
 </html>
+```[cite: 22, 23, 24]
+
+改行も `<br>` 単位で残すようにしたので、`【会場】` が次の行に書かれている投稿でも拾いやすくなっています[cite: 23, 24]。上書きして試してみてください。
