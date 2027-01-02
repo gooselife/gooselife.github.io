@@ -11,7 +11,16 @@
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .full { grid-column: 1 / -1; }
     label { display: block; font-size: 0.85em; font-weight: bold; margin-bottom: 4px; color: #444; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95em; box-sizing: border-box; font-family: inherit; background: #fff; }
+    .field-row { display: flex; gap: 6px; align-items: stretch; min-width: 0; }
+    .field-row input, .field-row select { flex: 1; min-width: 0; max-width: 100%; }
+    input, select, textarea { width: 100%; min-width: 0; max-width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95em; box-sizing: border-box; font-family: inherit; background: #fff; }
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      min-height: 42px;
+      line-height: 1.2;
+    }
     input:focus, select:focus, textarea:focus { outline: none; border-color: #e67e22; }
     textarea { min-height: 160px; font-family: ui-monospace, monospace; font-size: 0.88em; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
@@ -22,14 +31,20 @@
     .x-import-msg { font-size: 0.82em; margin-top: 6px; min-height: 1.1em; color: #555; }
     .x-import-msg.err { color: #c0392b; }
     .x-import-msg.ok { color: #1e8449; font-weight: bold; }
+    .edit-banner { display: none; background: #fff3cd; border: 1px solid #ffe69c; color: #664d03; padding: 8px 12px; border-radius: 6px; font-size: 0.88em; font-weight: bold; margin-bottom: 12px; }
+    .edit-banner.show { display: block; }
     button { padding: 9px 14px; border: 1px solid #e67e22; background: #e67e22; color: #fff; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.92em; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     button.sub { background: #fff; color: #e67e22; }
+    button.clear-one { background: #fff; color: #666; border-color: #ccc; padding: 0 10px; font-size: 0.8em; font-weight: normal; white-space: nowrap; flex-shrink: 0; }
+    button.clear-one:hover { border-color: #999; color: #333; }
+    button.edit-btn { background: #fff; color: #2980b9; border-color: #2980b9; padding: 5px 10px; font-size: 0.82em; }
     button.danger { background: #fff; color: #c0392b; border-color: #c0392b; padding: 5px 10px; font-size: 0.82em; }
     .item-list { list-style: none; margin: 0; padding: 0; border: 1px solid #eee; border-radius: 6px; overflow: hidden; }
     .item-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #f0f0f0; font-size: 0.9em; }
     .item-row:last-child { border-bottom: none; }
-    .item-main { min-width: 0; line-height: 1.45; }
+    .item-main { min-width: 0; line-height: 1.45; flex: 1; }
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .item-meta { color: #e67e22; font-weight: bold; margin-right: 6px; }
     .item-url { display: block; color: #777; font-size: 0.82em; word-break: break-all; }
     .empty { padding: 14px; text-align: center; color: #777; font-size: 0.9em; }
@@ -39,6 +54,8 @@
     @media (max-width: 600px) {
       .grid { grid-template-columns: 1fr; }
       .x-import-row { flex-direction: column; }
+      .item-row { flex-direction: column; align-items: stretch; }
+      .item-actions { justify-content: flex-end; }
     }
   </style>
 </head>
@@ -46,10 +63,15 @@
   <h1>schedules_manual.json メーカー</h1>
 
   <form class="card" id="scheduleForm">
+    <div class="edit-banner" id="editBanner">編集モード中：内容を変更して「修正を保存して送信」を押してください。</div>
+
     <div class="x-import-box">
       <label for="xUrlInput">XのURLから自動入力</label>
       <div class="x-import-row">
-        <input type="url" id="xUrlInput" placeholder="https://x.com/kudokimu/status/...">
+        <div class="field-row" style="flex:1; min-width:0;">
+          <input type="url" id="xUrlInput" placeholder="https://x.com/kudokimu/status/...">
+          <button type="button" class="clear-one" data-clear="xUrlInput">クリア</button>
+        </div>
         <button type="button" class="sub" id="xAutoFillBtn">XのURLから自動入力</button>
       </div>
       <div class="x-import-msg" id="xImportMsg"></div>
@@ -58,46 +80,62 @@
     <div class="grid">
       <div>
         <label for="fDate">日付</label>
-        <input type="date" id="fDate" required>
+        <div class="field-row">
+          <input type="date" id="fDate" required>
+          <button type="button" class="clear-one" data-clear="fDate">クリア</button>
+        </div>
       </div>
       <div>
         <label for="fArtist">アーティスト</label>
-        <select id="fArtist" required>
-          <option value="" disabled selected>選択してください</option>
-          <option value="Play.Goose">Play.Goose</option>
-          <option value="Goose house">Goose house</option>
-          <option value="K.K.">K.K.</option>
-          <option value="Back to the Holiday">Back to the Holiday</option>
-          <option value="工藤秀平">工藤秀平</option>
-          <option value="木村正英">木村正英</option>
-          <option value="齊藤ジョニー">齊藤ジョニー</option>
-          <option value="竹渕慶">竹渕慶</option>
-          <option value="マナミ">マナミ</option>
-          <option value="竹澤汀">竹澤汀</option>
-          <option value="ワタナベシュウヘイ">ワタナベシュウヘイ</option>
-          <option value="沙夜香">沙夜香</option>
-          <option value="d-iZe">d-iZe</option>
-          <option value="神田莉緒香">神田莉緒香</option>
-          <option value="関取花">関取花</option>
-          <option value="中村千尋">中村千尋</option>
-        </select>
+        <div class="field-row">
+          <select id="fArtist" required>
+            <option value="" disabled selected>選択してください</option>
+            <option value="Play.Goose">Play.Goose</option>
+            <option value="Goose house">Goose house</option>
+            <option value="K.K.">K.K.</option>
+            <option value="Back to the Holiday">Back to the Holiday</option>
+            <option value="工藤秀平">工藤秀平</option>
+            <option value="木村正英">木村正英</option>
+            <option value="齊藤ジョニー">齊藤ジョニー</option>
+            <option value="竹渕慶">竹渕慶</option>
+            <option value="マナミ">マナミ</option>
+            <option value="竹澤汀">竹澤汀</option>
+            <option value="ワタナベシュウヘイ">ワタナベシュウヘイ</option>
+            <option value="沙夜香">沙夜香</option>
+            <option value="d-iZe">d-iZe</option>
+            <option value="神田莉緒香">神田莉緒香</option>
+            <option value="関取花">関取花</option>
+            <option value="中村千尋">中村千尋</option>
+          </select>
+          <button type="button" class="clear-one" data-clear="fArtist">クリア</button>
+        </div>
       </div>
       <div>
         <label for="fPlace">場所</label>
-        <input type="text" id="fPlace" placeholder="例: 京都">
+        <div class="field-row">
+          <input type="text" id="fPlace" placeholder="例: 京都">
+          <button type="button" class="clear-one" data-clear="fPlace">クリア</button>
+        </div>
       </div>
       <div>
         <label for="fUrl">URL（省略可）</label>
-        <input type="url" id="fUrl" placeholder="https://...">
+        <div class="field-row">
+          <input type="url" id="fUrl" placeholder="https://...">
+          <button type="button" class="clear-one" data-clear="fUrl">クリア</button>
+        </div>
       </div>
       <div class="full">
         <label for="fTitle">タイトル</label>
-        <input type="text" id="fTitle" placeholder="例: ライブタイトル" required>
+        <div class="field-row">
+          <input type="text" id="fTitle" placeholder="例: ライブタイトル" required>
+          <button type="button" class="clear-one" data-clear="fTitle">クリア</button>
+        </div>
       </div>
     </div>
     <div class="row">
       <button type="submit" id="submitBtn">追加して公開サイトへ送信</button>
-      <button type="button" class="sub" id="clearFormBtn">入力をクリア</button>
+      <button type="button" class="sub" id="cancelEditBtn" style="display:none;">編集をキャンセル</button>
+      <button type="button" class="sub" id="clearFormBtn">入力をすべてクリア</button>
     </div>
     <div class="msg" id="formMsg"></div>
   </form>
@@ -155,7 +193,9 @@
     };
 
     const form = document.getElementById('scheduleForm');
+    const editBanner = document.getElementById('editBanner');
     const submitBtn = document.getElementById('submitBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
     const xUrlInput = document.getElementById('xUrlInput');
     const xAutoFillBtn = document.getElementById('xAutoFillBtn');
     const xImportMsg = document.getElementById('xImportMsg');
@@ -170,6 +210,7 @@
     const copyBtn = document.getElementById('copyBtn');
 
     let items = [];
+    let editingIndex = null;
 
     function setMsg(text, type = '') {
       formMsg.textContent = text;
@@ -179,6 +220,19 @@
     function setXMsg(text, type = '') {
       xImportMsg.textContent = text;
       xImportMsg.className = `x-import-msg ${type}`.trim();
+    }
+
+    function setEditMode(idx) {
+      editingIndex = idx;
+      if (idx === null) {
+        editBanner.classList.remove('show');
+        submitBtn.textContent = '追加して公開サイトへ送信';
+        cancelEditBtn.style.display = 'none';
+      } else {
+        editBanner.classList.add('show');
+        submitBtn.textContent = '修正を保存して送信';
+        cancelEditBtn.style.display = 'inline-block';
+      }
     }
 
     function escapeHtml(str) {
@@ -235,6 +289,17 @@
       const p = doc.querySelector('blockquote p');
       return (p ? p.textContent : doc.body.textContent || '').replace(/\s+/g, ' ').trim();
     }
+
+    // 項目ごとのクリアボタン
+    document.querySelectorAll('[data-clear]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.clear);
+        if (!target) return;
+        target.value = '';
+        if (target === xUrlInput) setXMsg('');
+        target.focus();
+      });
+    });
 
     xAutoFillBtn.addEventListener('click', async () => {
       const rawUrl = xUrlInput.value.trim();
@@ -310,7 +375,10 @@
               <span>／ ${escapeHtml(item.place || '-')} ／ ${escapeHtml(item.title)}</span>
               ${item.url ? `<span class="item-url">${escapeHtml(item.url)}</span>` : ''}
             </div>
-            <button type="button" class="danger" data-remove="${idx}">削除</button>
+            <div class="item-actions">
+              <button type="button" class="edit-btn" data-edit="${idx}">修正</button>
+              <button type="button" class="danger" data-remove="${idx}">削除</button>
+            </div>
           </li>
         `).join('');
       }
@@ -335,6 +403,7 @@
           items = data.items
             .filter(it => it && typeof it === 'object')
             .sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')));
+          setEditMode(null);
           renderList();
         }
       } catch (_) {}
@@ -353,23 +422,38 @@
         return;
       }
 
-      const newItem = { date, artist, place, title, url };
+      const nextItem = { date, artist, place, title, url };
       submitBtn.disabled = true;
       setMsg('GitHubへ送信中...');
 
       try {
-        await postToGas({ action: 'add', item: newItem });
-        items.push(newItem);
-        items.sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')));
-        renderList();
+        if (editingIndex !== null && items[editingIndex]) {
+          const updated = items.slice();
+          updated[editingIndex] = nextItem;
+          updated.sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')));
+          await postToGas({ action: 'replace', items: updated });
+          items = updated;
+          setEditMode(null);
+          renderList();
 
-        xUrlInput.value = '';
-        fPlace.value = '';
-        fTitle.value = '';
-        fUrl.value = '';
-        setXMsg('');
-        fTitle.focus();
-        setMsg('送信しました。数秒後にGitHubへ反映されます。', 'ok');
+          form.reset();
+          xUrlInput.value = '';
+          setXMsg('');
+          setMsg('修正を送信しました。数秒後にGitHubへ反映されます。', 'ok');
+        } else {
+          await postToGas({ action: 'add', item: nextItem });
+          items.push(nextItem);
+          items.sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')));
+          renderList();
+
+          xUrlInput.value = '';
+          fPlace.value = '';
+          fTitle.value = '';
+          fUrl.value = '';
+          setXMsg('');
+          fTitle.focus();
+          setMsg('送信しました。数秒後にGitHubへ反映されます。', 'ok');
+        }
       } catch (err) {
         setMsg(`送信エラー: ${err}`, 'err');
       } finally {
@@ -377,7 +461,16 @@
       }
     });
 
+    cancelEditBtn.addEventListener('click', () => {
+      setEditMode(null);
+      form.reset();
+      xUrlInput.value = '';
+      setMsg('');
+      setXMsg('');
+    });
+
     document.getElementById('clearFormBtn').addEventListener('click', () => {
+      setEditMode(null);
       form.reset();
       xUrlInput.value = '';
       setMsg('');
@@ -385,12 +478,36 @@
     });
 
     itemList.addEventListener('click', async (e) => {
+      const editBtn = e.target.closest('[data-edit]');
+      if (editBtn) {
+        const idx = Number(editBtn.dataset.edit);
+        if (Number.isNaN(idx) || !items[idx]) return;
+        const target = items[idx];
+        fDate.value = target.date || '';
+        fArtist.value = target.artist || '';
+        fPlace.value = target.place || '';
+        fTitle.value = target.title || '';
+        fUrl.value = target.url || '';
+        xUrlInput.value = '';
+        setXMsg('');
+        setMsg('');
+        setEditMode(idx);
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
       const btn = e.target.closest('[data-remove]');
       if (!btn) return;
       const idx = Number(btn.dataset.remove);
       if (Number.isNaN(idx)) return;
       const removed = items[idx];
       items.splice(idx, 1);
+      if (editingIndex === idx) {
+        setEditMode(null);
+        form.reset();
+      } else if (editingIndex !== null && idx < editingIndex) {
+        editingIndex -= 1;
+      }
       renderList();
       try {
         await postToGas({ action: 'delete', item: removed });
@@ -408,6 +525,7 @@
 
     document.getElementById('clearAllBtn').addEventListener('click', async () => {
       items = [];
+      setEditMode(null);
       renderList();
       try {
         await postToGas({ action: 'replace', items: [] });
