@@ -328,6 +328,13 @@
     }
 
     function extractPlaceFromText(text) {
+      // masa2sets（支店名まで含めて抽出）
+      const masaMatch = text.match(/(masa2sets(?:\s*[^\n【\[（(／/｜|]+)?)/i);
+      if (masaMatch) {
+        const candidate = masaMatch[1].replace(/[（(][^）)]*[）)]\s*$/, '').trim();
+        if (candidate) return candidate.slice(0, 40);
+      }
+
       const venueMatch = text.match(/(?:【\s*会場\s*】|\[\s*会場\s*\]|会場\s*[:：]|場所\s*[:：]|＠|@)\s*([^\n【\[]+)/);
       if (venueMatch) {
         let candidate = venueMatch[1].trim();
