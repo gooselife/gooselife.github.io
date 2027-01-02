@@ -34,12 +34,17 @@
     .batch-box { display: none; background: #fffaf3; border: 1px solid #e67e22; border-radius: 6px; padding: 12px; margin-bottom: 14px; }
     .batch-box.show { display: block; }
     .batch-title { font-size: 0.9em; font-weight: bold; color: #e67e22; margin-bottom: 8px; }
+    .batch-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 8px 10px; background: #fff; border: 1px solid #f2d5b8; border-radius: 6px; font-size: 0.85em; }
+    .batch-controls label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; cursor: pointer; }
+    .batch-controls input[type="checkbox"] { width: auto; }
+    .batch-sync-btn { padding: 5px 10px; font-size: 0.8em; }
     .batch-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
     .batch-item { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #fff; border: 1px solid #eee; border-radius: 6px; padding: 8px 10px; font-size: 0.85em; }
     .batch-item input[type="checkbox"] { width: auto; flex-shrink: 0; }
     .batch-item input[type="date"] { width: 145px; min-height: 34px; padding: 4px 6px; font-size: 0.85em; }
     .batch-item input.b-place { width: 120px; padding: 5px 8px; font-size: 0.85em; }
     .batch-item input.b-title { flex: 1; min-width: 180px; padding: 5px 8px; font-size: 0.85em; }
+    .batch-item.custom-title input.b-title { border-color: #2980b9; background: #f4f9fd; }
     .edit-banner { display: none; background: #fff3cd; border: 1px solid #ffe69c; color: #664d03; padding: 8px 12px; border-radius: 6px; font-size: 0.88em; font-weight: bold; margin-bottom: 12px; }
     .edit-banner.show { display: block; }
     button { padding: 9px 14px; border: 1px solid #e67e22; background: #e67e22; color: #fff; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.92em; }
@@ -88,6 +93,13 @@
 
     <div class="batch-box" id="batchBox">
       <div class="batch-title" id="batchTitle">複数日程を検出しました</div>
+      <div class="batch-controls">
+        <label>
+          <input type="checkbox" id="syncFirstTitleChk" checked>
+          1行目のタイトルを他の会場にも自動反映する
+        </label>
+        <button type="button" class="sub batch-sync-btn" id="applyFirstTitleBtn">1行目を全会場にコピー</button>
+      </div>
       <ul class="batch-list" id="batchList"></ul>
       <div class="row">
         <button type="button" id="batchAddBtn">選択した予定をまとめて追加・送信</button>
@@ -222,6 +234,8 @@
     const batchList = document.getElementById('batchList');
     const batchAddBtn = document.getElementById('batchAddBtn');
     const batchCancelBtn = document.getElementById('batchCancelBtn');
+    const syncFirstTitleChk = document.getElementById('syncFirstTitleChk');
+    const applyFirstTitleBtn = document.getElementById('applyFirstTitleBtn');
     const fDate = document.getElementById('fDate');
     const fArtist = document.getElementById('fArtist');
     const fPlace = document.getElementById('fPlace');
@@ -385,11 +399,47 @@
           <input type="checkbox" class="b-check" checked>
           <input type="date" class="b-date" value="${escapeHtml(c.date)}">
           <input type="text" class="b-place" value="${escapeHtml(c.place)}" placeholder="場所">
-          <input type="text" class="b-title" value="${escapeHtml(c.title)}" placeholder="タイトル">
+          <input type="text" class="b-title" value="${escapeHtml(c.title)}" data-custom="0" placeholder="タイトル">
         </li>
       `).join('');
       batchBox.classList.add('show');
     }
+
+    // 1行目のタイトル変更を他の行へ自動反映（個別編集済みの行は上書きしない）
+    batchList.addEventListener('input', (e) => {
+      if (!e.target.classList.contains('b-title')) return;
+      const rows = Array.from(batchList.querySelectorAll('.batch-item'));
+      const currentRow = e.target.closest('.batch-item');
+      const idx = rows.indexOf(currentRow);
+
+      if (idx === 0) {
+        if (!syncFirstTitleChk.checked) return;
+        const firstVal = e.target.value;
+        for (let i = 1; i < rows.length; i++) {
+          const titleInput = rows[i].querySelector('.b-title');
+          if (titleInput && titleInput.dataset.custom !== '1') {
+            titleInput.value = firstVal;
+          }
+        }
+      } else if (idx > 0) {
+        e.target.dataset.custom = '1';
+        currentRow.classList.add('custom-title');
+      }
+    });
+
+    // 1行目のタイトルを個別編集済みも含めて全会場へ一括コピー
+    applyFirstTitleBtn.addEventListener('click', () => {
+      const rows = Array.from(batchList.querySelectorAll('.batch-item'));
+      if (rows.length < 2) return;
+      const firstVal = rows[0].querySelector('.b-title').value;
+      for (let i = 1; i < rows.length; i++) {
+        const titleInput = rows[i].querySelector('.b-title');
+        titleInput.value = firstVal;
+        titleInput.dataset.custom = '0';
+        rows[i].classList.remove('custom-title');
+      }
+      setMsg('1行目のタイトルを全会場にコピーしました。', 'ok');
+    });
 
     function stripHtmlToText(html) {
       const doc = new DOMParser().parseFromString(html, 'text/html');
