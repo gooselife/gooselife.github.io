@@ -430,6 +430,10 @@
         .replace(/'/g, '&#39;');
     }
 
+    function formatScheduleDate(rawDate) {
+      return String(rawDate ?? '').trim().replace(/-/g, '/');
+    }
+
     function getSafeHttpUrl(rawUrl) {
       const trimmed = String(rawUrl ?? '').trim();
       if (!trimmed) return null;
@@ -472,7 +476,7 @@
           .filter(item => item && typeof item === 'object')
           .filter(item => {
             const key = [
-              String(item.date ?? '').trim(),
+              formatScheduleDate(item.date),
               String(item.artist ?? '').trim(),
               String(item.place ?? '').trim(),
               String(item.title ?? '').trim()
@@ -481,13 +485,13 @@
             seen.add(key);
             return true;
           })
-          .sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')));
+          .sort((a, b) => formatScheduleDate(a.date).localeCompare(formatScheduleDate(b.date)));
 
         if (items.length === 0) {
           list.innerHTML = '<li><span class="schedule-row-static">現在表示できるスケジュールはありません。</span></li>';
         } else {
           list.innerHTML = items.map((item) => {
-            const safeDate = escapeHtml(item.date ?? '');
+            const safeDate = escapeHtml(formatScheduleDate(item.date ?? ''));
             const safeArtist = escapeHtml(item.artist ?? '');
             const safePlace = escapeHtml(item.place || '-');
             const safeTitle = escapeHtml(item.title ?? '');
