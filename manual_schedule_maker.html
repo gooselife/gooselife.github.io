@@ -1,278 +1,60 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>手動スケジュールJSONメーカー</title>
-  <style>
-    body { font-family: sans-serif; max-width: 820px; margin: 24px auto; padding: 0 16px; background: #f9f9f9; color: #333; }
-    h1 { font-size: 1.3em; color: #e67e22; margin: 0 0 14px 0; }
-    .card { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .full { grid-column: 1 / -1; }
-    label { display: block; font-size: 0.85em; font-weight: bold; margin-bottom: 4px; color: #444; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95em; box-sizing: border-box; font-family: inherit; background: #fff; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: #e67e22; }
-    textarea { min-height: 160px; font-family: ui-monospace, monospace; font-size: 0.88em; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-    button { padding: 9px 14px; border: 1px solid #e67e22; background: #e67e22; color: #fff; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.92em; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    button.sub { background: #fff; color: #e67e22; }
-    button.danger { background: #fff; color: #c0392b; border-color: #c0392b; padding: 5px 10px; font-size: 0.82em; }
-    .item-list { list-style: none; margin: 0; padding: 0; border: 1px solid #eee; border-radius: 6px; overflow: hidden; }
-    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #f0f0f0; font-size: 0.9em; }
-    .item-row:last-child { border-bottom: none; }
-    .item-main { min-width: 0; line-height: 1.45; }
-    .item-meta { color: #e67e22; font-weight: bold; margin-right: 6px; }
-    .item-url { display: block; color: #777; font-size: 0.82em; word-break: break-all; }
-    .empty { padding: 14px; text-align: center; color: #777; font-size: 0.9em; }
-    .msg { font-size: 0.85em; margin-top: 8px; min-height: 1.2em; }
-    .msg.err { color: #c0392b; }
-    .msg.ok { color: #1e8449; font-weight: bold; }
-    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
-  </style>
-</head>
-<body>
-  <h1>schedules_manual.json メーカー</h1>
+d-iZe
+https://x.com/dize1104
+https://x.com/teamd_staff
 
-  <form class="card" id="scheduleForm">
-    <div class="grid">
-      <div>
-        <label for="fDate">日付</label>
-        <input type="date" id="fDate" required>
-      </div>
-      <div>
-        <label for="fArtist">アーティスト</label>
-        <select id="fArtist" required>
-          <option value="" disabled selected>選択してください</option>
-          <option value="Play.Goose">Play.Goose</option>
-          <option value="K.K.">K.K.</option>
-          <option value="Back to the Holiday">Back to the Holiday</option>
-          <option value="工藤秀平">工藤秀平</option>
-          <option value="木村正英">木村正英</option>
-          <option value="齊藤ジョニー">齊藤ジョニー</option>
-          <option value="竹渕慶">竹渕慶</option>
-          <option value="マナミ">マナミ</option>
-          <option value="竹澤汀">竹澤汀</option>
-          <option value="ワタナベシュウヘイ">ワタナベシュウヘイ</option>
-          <option value="沙夜香">沙夜香</option>
-          <option value="d-iZe">d-iZe</option>
-          <option value="神田莉緒香">神田莉緒香</option>
-          <option value="関取花">関取花</option>
-          <option value="中村千尋">中村千尋</option>
-        </select>
-      </div>
-      <div>
-        <label for="fPlace">場所</label>
-        <input type="text" id="fPlace" placeholder="例: 京都">
-      </div>
-      <div>
-        <label for="fUrl">URL（省略可）</label>
-        <input type="url" id="fUrl" placeholder="https://...">
-      </div>
-      <div class="full">
-        <label for="fTitle">タイトル</label>
-        <input type="text" id="fTitle" placeholder="例: ライブタイトル" required>
-      </div>
-    </div>
-    <div class="row">
-      <button type="submit" id="submitBtn">追加して公開サイトへ送信</button>
-      <button type="button" class="sub" id="clearFormBtn">入力をクリア</button>
-    </div>
-    <div class="msg" id="formMsg"></div>
-  </form>
+工藤秀平
+https://x.com/kkshuhei
 
-  <div class="card">
-    <label>追加済み一覧</label>
-    <ul class="item-list" id="itemList"></ul>
-    <div class="row">
-      <button type="button" class="sub" id="reloadBtn">GitHubから再読み込み</button>
-      <button type="button" class="sub" id="clearAllBtn">一覧をすべて削除</button>
-    </div>
-  </div>
+K.K.
+https://x.com/kudokimu
+https://x.com/kkdesignbu
 
-  <div class="card">
-    <label for="jsonOut">生成結果（schedules_manual.json）</label>
-    <textarea id="jsonOut" readonly></textarea>
-    <div class="row">
-      <button type="button" id="copyBtn">JSONをコピー</button>
-      <button type="button" class="sub" id="dlBtn">JSONをダウンロード</button>
-    </div>
-  </div>
+木村正英
+https://x.com/kkmasahide
 
-  <script>
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwoza3-P-SS4CpxNxRn3o76zDPIvrW2WLf-axlI6J1JKJ0QHiTwIU7pSIjWT33MgdjF/exec';
-    const MANUAL_RAW_URL = 'https://raw.githubusercontent.com/gooselife/goose/main/schedules_manual.json';
+齊藤ジョニー
+https://x.com/saito_johnny
+https://x.com/johnny_staff
 
-    const form = document.getElementById('scheduleForm');
-    const submitBtn = document.getElementById('submitBtn');
-    const fDate = document.getElementById('fDate');
-    const fArtist = document.getElementById('fArtist');
-    const fPlace = document.getElementById('fPlace');
-    const fTitle = document.getElementById('fTitle');
-    const fUrl = document.getElementById('fUrl');
-    const formMsg = document.getElementById('formMsg');
-    const itemList = document.getElementById('itemList');
-    const outEl = document.getElementById('jsonOut');
-    const copyBtn = document.getElementById('copyBtn');
+Back to the Holiday
+https://x.com/backttholiday
 
-    let items = [];
+竹渕慶
+https://x.com/keibambooty
 
-    function setMsg(text, type = '') {
-      formMsg.textContent = text;
-      formMsg.className = `msg ${type}`.trim();
-    }
+神田莉緒香
+https://x.com/re_okari
+https://x.com/hurry_san_
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+関取花
+https://x.com/dosukoi87
+https://x.com/dosukoi_info
 
-    function buildJson() {
-      const json = JSON.stringify({ items }, null, 2);
-      outEl.value = json;
-      return json;
-    }
+竹澤汀
+https://x.com/migiwaaaaaaaaaa
+https://x.com/t_migiwa_staff
 
-    function renderList() {
-      if (items.length === 0) {
-        itemList.innerHTML = '<li class="empty">まだ予定が追加されていません。</li>';
-      } else {
-        itemList.innerHTML = items.map((item, idx) => `
-          <li class="item-row">
-            <div class="item-main">
-              <span class="item-meta">${escapeHtml(item.date)}</span>
-              <strong>${escapeHtml(item.artist)}</strong>
-              <span>／ ${escapeHtml(item.place || '-')} ／ ${escapeHtml(item.title)}</span>
-              ${item.url ? `<span class="item-url">${escapeHtml(item.url)}</span>` : ''}
-            </div>
-            <button type="button" class="danger" data-remove="${idx}">削除</button>
-          </li>
-        `).join('');
-      }
-      buildJson();
-    }
+中村千尋
+https://x.com/chihiro0615
+https://x.com/nakachi_staff
+https://x.com/chihiro_staff
+https://x.com/higosatsuma
 
-    async function postToGas(payload) {
-      await fetch(GAS_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-    }
+マナミ
+https://x.com/manamimushiii
+https://x.com/momo_nekoinu
 
-    async function loadFromGitHub() {
-      try {
-        const res = await fetch(`${MANUAL_RAW_URL}?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (Array.isArray(data && data.items)) {
-          items = data.items
-            .filter(it => it && typeof it === 'object')
-            .sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')));
-          renderList();
-        }
-      } catch (_) {}
-    }
+沙夜香
+https://x.com/sayaka_0512
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const date = fDate.value.trim();
-      const artist = fArtist.value.trim();
-      const place = fPlace.value.trim();
-      const title = fTitle.value.trim();
-      const url = fUrl.value.trim();
+ワタナベシュウヘイ
+https://x.com/wasshuu_1101
+https://x.com/22fuufu
 
-      if (!date || !artist || !title) {
-        setMsg('日付・アーティスト・タイトルを入力してください。', 'err');
-        return;
-      }
+Play.Goose
+https://x.com/playgoosejp
 
-      const newItem = { date, artist, place, title, url };
-      submitBtn.disabled = true;
-      setMsg('GitHubへ送信中...');
+Goose house
+https://x.com/goosehousejp
 
-      try {
-        await postToGas({ action: 'add', item: newItem });
-        items.push(newItem);
-        items.sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')));
-        renderList();
-
-        fPlace.value = '';
-        fTitle.value = '';
-        fUrl.value = '';
-        fTitle.focus();
-        setMsg('送信しました。数秒後にGitHubへ反映されます。', 'ok');
-      } catch (err) {
-        setMsg(`送信エラー: ${err}`, 'err');
-      } finally {
-        submitBtn.disabled = false;
-      }
-    });
-
-    document.getElementById('clearFormBtn').addEventListener('click', () => {
-      form.reset();
-      setMsg('');
-    });
-
-    itemList.addEventListener('click', async (e) => {
-      const btn = e.target.closest('[data-remove]');
-      if (!btn) return;
-      const idx = Number(btn.dataset.remove);
-      if (Number.isNaN(idx)) return;
-      const removed = items[idx];
-      items.splice(idx, 1);
-      renderList();
-      try {
-        await postToGas({ action: 'delete', item: removed });
-        setMsg('削除を送信しました。', 'ok');
-      } catch (err) {
-        setMsg(`削除送信エラー: ${err}`, 'err');
-      }
-    });
-
-    document.getElementById('reloadBtn').addEventListener('click', async () => {
-      setMsg('再読み込み中...');
-      await loadFromGitHub();
-      setMsg('GitHubの最新状態を読み込みました。', 'ok');
-    });
-
-    document.getElementById('clearAllBtn').addEventListener('click', async () => {
-      items = [];
-      renderList();
-      try {
-        await postToGas({ action: 'replace', items: [] });
-        setMsg('全削除を送信しました。', 'ok');
-      } catch (err) {
-        setMsg(`送信エラー: ${err}`, 'err');
-      }
-    });
-
-    copyBtn.addEventListener('click', async () => {
-      const json = buildJson();
-      await navigator.clipboard.writeText(json);
-      const orig = copyBtn.textContent;
-      copyBtn.textContent = 'コピーしました';
-      setTimeout(() => { copyBtn.textContent = orig; }, 1200);
-    });
-
-    document.getElementById('dlBtn').addEventListener('click', () => {
-      const json = buildJson();
-      const blob = new Blob([json], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'schedules_manual.json';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
-
-    renderList();
-    loadFromGitHub();
-  </script>
-</body>
-</html>
+anual_schedule_maker.html にこの「XのURLから自動入力」ボタンと対応表を組み込んだ全文を作って
